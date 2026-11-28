@@ -494,3 +494,7 @@ export const useData = (): DataStoreState =>
   );
 
 export const useDataActions = (): DataActions => useDataStore((s) => s.actions);
+
+// For code that runs outside React components (e.g. the local AI tools).
+export const getDataActions = (): DataActions =>
+  useDataStore.getState().actions;

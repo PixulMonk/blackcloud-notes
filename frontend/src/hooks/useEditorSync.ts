@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useData, useDataActions } from '@/store/useDataStore';
 import { useDataEncryptionKey } from '@/store/useVaultStore';
 import { type Editor } from '@tiptap/react';
-import { encryptAESGCM } from '@/lib/crypto/aes';
+import { saveNoteContent } from '@/lib/editor/saveNote';
 
 const useEditorSync = (
   editor: Editor | null,
@@ -36,19 +36,12 @@ const useEditorSync = (
 
       clearTimeout(timeout);
       timeout = setTimeout(async () => {
-        const contentJSON = editor.getJSON();
-        console.log('encrypting...');
-
-        setSyncing(true);
-
-        const encryptedContent = await encryptAESGCM(
-          JSON.stringify(contentJSON),
+        await saveNoteContent(
+          editor.getJSON(),
+          selectedFileId,
           dataEncryptionKey,
+          { setSyncing, updateNote },
         );
-        console.log('finished encrypting');
-        console.log('sending update to backend...');
-        await updateNote(encryptedContent, selectedFileId);
-        console.log('update sent to backend');
       }, 1000);
     };
 
