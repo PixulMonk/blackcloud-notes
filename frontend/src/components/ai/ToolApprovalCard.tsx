@@ -71,7 +71,7 @@ export default function ToolApprovalCard({
               ))}
             </div>
           )}
-          <div className="max-h-64 overflow-y-auto rounded-md border bg-background p-2">
+          <div className="max-h-64 overflow-y-auto themed-scrollbar rounded-md border bg-background p-2">
             {isEdit && view === "changes" ? (
               <Suspense fallback={null}>
                 <DiffView

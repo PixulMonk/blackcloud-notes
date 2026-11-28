@@ -83,7 +83,7 @@ function Turn({ turn }: { turn: ChatTurn }) {
           <summary className="cursor-pointer">
             {thinkingOnly ? "Thinking…" : "Show the model's reasoning"}
           </summary>
-          <pre className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words font-sans">
+          <pre className="mt-2 max-h-40 overflow-y-auto themed-scrollbar whitespace-pre-wrap break-words font-sans">
             {turn.thinking}
           </pre>
         </details>
@@ -240,7 +240,7 @@ export default function AiChatPanel() {
         </Button>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto themed-scrollbar px-4 py-4">
         {messages.length === 0 && (
           <div className="space-y-2 text-xs text-muted-foreground">
             <p>

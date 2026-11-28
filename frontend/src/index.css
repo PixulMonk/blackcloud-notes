@@ -493,3 +493,25 @@ div[data-slot="sidebar-container"]::-webkit-scrollbar-thumb {
 div[data-slot="sidebar-container"]::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-muted-foreground);
 }
+
+/* Thin scrollbars that follow the active theme. Native scrollbars ignore the
+   theme classes, so they stay light on dark themes without this. */
+@utility themed-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-muted-foreground);
+  }
+}

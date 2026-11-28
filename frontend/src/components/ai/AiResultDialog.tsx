@@ -278,7 +278,7 @@ export default function AiResultDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto themed-scrollbar space-y-3">
           {remote && (
             <p className="text-xs text-amber-600">
               {host} isn't on this computer. Your text would travel over the
@@ -336,7 +336,7 @@ export default function AiResultDialog({
                     : "Working…"}
               </div>
               {showing?.content && (
-                <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed rounded-md border p-3 max-h-72 overflow-y-auto">
+                <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed rounded-md border p-3 max-h-72 overflow-y-auto themed-scrollbar">
                   {showing.content}
                 </pre>
               )}
@@ -375,7 +375,7 @@ export default function AiResultDialog({
                       ))}
                     </div>
                   )}
-                  <div className="rounded-md border p-3 max-h-80 overflow-y-auto">
+                  <div className="rounded-md border p-3 max-h-80 overflow-y-auto themed-scrollbar">
                     {!isSummary && view === "changes" ? (
                       <Suspense fallback={null}>
                         <DiffView
@@ -407,7 +407,7 @@ export default function AiResultDialog({
                   <summary className="cursor-pointer">
                     Show the model's reasoning
                   </summary>
-                  <pre className="whitespace-pre-wrap break-words font-sans mt-2 max-h-40 overflow-y-auto">
+                  <pre className="whitespace-pre-wrap break-words font-sans mt-2 max-h-40 overflow-y-auto themed-scrollbar">
                     {phase.thinking}
                   </pre>
                 </details>
