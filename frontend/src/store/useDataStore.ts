@@ -14,7 +14,7 @@ import { axiosInstance } from "@/lib/axios";
 
 import { useShallow } from "zustand/react/shallow";
 
-import type { NoteResponse } from "@/types/note.types";
+import type { NoteDTO, NoteResponse } from "@/types/note.types";
 import type { TreeNode, TreeNodeDTO } from "@/types/treeStore.types";
 import { encryptAESGCM, decryptAESGCM } from "@/lib/crypto/aes";
 import { decryptTree } from "@/lib/tree/treeEncryption";
@@ -406,6 +406,29 @@ const useDataStore = create<DataState>((set) => ({
       }
     },
 
+    fetchNoteQuiet: async (fileId) => {
+      try {
+        const response = await axiosInstance.get<NoteResponse>(
+          `notes/${fileId}`,
+        );
+        return response.data.note;
+      } catch {
+        return null;
+      }
+    },
+
+    // The API returns every note, still encrypted, under `note`.
+    fetchAllNotes: async () => {
+      try {
+        const response = await axiosInstance.get<{ note: NoteDTO[] }>(
+          `notes/all`,
+        );
+        return Array.isArray(response.data.note) ? response.data.note : null;
+      } catch {
+        return null;
+      }
+    },
+
     // TODO: in case image upload fails, user doesn't get feedback. Perhaps an error toast is needed
     updateNote: async (encryptedContent, fileId) => {
       set({ error: null });
@@ -498,3 +521,19 @@ export const useDataActions = (): DataActions => useDataStore((s) => s.actions);
 // For code that runs outside React components (e.g. the local AI tools).
 export const getDataActions = (): DataActions =>
   useDataStore.getState().actions;
+
+export const getDataTree = (): TreeNode[] => useDataStore.getState().tree;
+
+export const getDataState = (): DataStoreState => {
+  const s = useDataStore.getState();
+  return {
+    tree: s.tree,
+    archivedNodes: s.archivedNodes,
+    deletedNodes: s.deletedNodes,
+    isInitialLoading: s.isInitialLoading,
+    isLoading: s.isLoading,
+    isFetchingContent: s.isFetchingContent,
+    isSyncing: s.isSyncing,
+    error: s.error,
+  };
+};

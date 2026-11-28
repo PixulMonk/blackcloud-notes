@@ -142,3 +142,77 @@ describe("the chat is never persisted", () => {
     expect(everything).not.toContain("messages");
   });
 });
+
+describe("approvals", () => {
+  const draft = { kind: "edit" as const, title: "Edit note?" };
+
+  it("shows the request and resolves with the user's answer", async () => {
+    const signal = new AbortController().signal;
+    const pending = getAiActions().requestApproval(draft, signal);
+    const shown = useAiStore.getState().pendingApproval;
+    expect(shown).toMatchObject({ kind: "edit", title: "Edit note?" });
+
+    getAiActions().resolveApproval(shown!.id, true);
+    expect(await pending).toBe(true);
+    expect(useAiStore.getState().pendingApproval).toBeNull();
+  });
+
+  it("a denial resolves false", async () => {
+    const pending = getAiActions().requestApproval(
+      draft,
+      new AbortController().signal,
+    );
+    getAiActions().resolveApproval(
+      useAiStore.getState().pendingApproval!.id,
+      false,
+    );
+    expect(await pending).toBe(false);
+  });
+
+  it("is denied when the request is cancelled", async () => {
+    const controller = new AbortController();
+    const pending = getAiActions().requestApproval(draft, controller.signal);
+    controller.abort();
+    expect(await pending).toBe(false);
+    expect(useAiStore.getState().pendingApproval).toBeNull();
+  });
+
+  it("is denied straight away if it was cancelled before it was asked", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    expect(await getAiActions().requestApproval(draft, controller.signal)).toBe(
+      false,
+    );
+    expect(useAiStore.getState().pendingApproval).toBeNull();
+  });
+
+  it("is denied when the vault locks", async () => {
+    const pending = getAiActions().requestApproval(
+      draft,
+      new AbortController().signal,
+    );
+    getVaultActions().clearKeys();
+    expect(await pending).toBe(false);
+    expect(useAiStore.getState().pendingApproval).toBeNull();
+  });
+
+  it("answering twice, or answering an unknown request, does nothing", async () => {
+    const pending = getAiActions().requestApproval(
+      draft,
+      new AbortController().signal,
+    );
+    const id = useAiStore.getState().pendingApproval!.id;
+    getAiActions().resolveApproval("someone-else", true);
+    expect(useAiStore.getState().pendingApproval?.id).toBe(id);
+    getAiActions().resolveApproval(id, false);
+    getAiActions().resolveApproval(id, true);
+    expect(await pending).toBe(false);
+  });
+
+  it("tools go back off whenever the chat is wiped", () => {
+    getAiActions().setUseTools(true);
+    expect(useAiStore.getState().useTools).toBe(true);
+    getVaultActions().clearKeys();
+    expect(useAiStore.getState().useTools).toBe(false);
+  });
+});

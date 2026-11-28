@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Copy, Send, Square, Trash2, X } from "lucide-react";
+import {
+  AlertCircle,
+  Ban,
+  Check,
+  Copy,
+  Loader2,
+  Send,
+  Square,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ChatTurn } from "@/lib/ai/chat";
 import { sendChatMessage, stopChat } from "@/lib/ai/chatRunner";
 import { checkEndpoint } from "@/lib/ai/endpoint";
+import { getModelInfo, supportsTools } from "@/lib/ai/capabilities";
 import { useAppStoreActions } from "@/store/useAppStore";
 import { useAiSettings } from "@/store/useAiSettingsStore";
 import {
@@ -17,11 +28,44 @@ import {
   useChatMessages,
   useChatNotice,
   useIncludeNote,
+  usePendingApproval,
+  useUseTools,
 } from "@/store/useAiStore";
 import { useEditorRefStore } from "@/store/useEditorRefStore";
 import RichText from "./RichText";
+import ToolApprovalCard from "./ToolApprovalCard";
+
+const ACTIVITY_ICON = {
+  running: <Loader2 className="size-3 animate-spin" />,
+  done: <Check className="size-3" />,
+  denied: <Ban className="size-3" />,
+  error: <AlertCircle className="size-3" />,
+} as const;
 
 function Turn({ turn }: { turn: ChatTurn }) {
+  if (turn.role === "tool" && turn.tool) {
+    const { status, label, openNodeId } = turn.tool;
+    return (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        {ACTIVITY_ICON[status]}
+        <span className="min-w-0 break-words">{label}</span>
+        {openNodeId && (
+          <button
+            type="button"
+            className="underline hover:text-foreground"
+            onClick={async () => {
+              const { createAppNoteHost } =
+                await import("@/lib/ai/tools/appHost");
+              createAppNoteHost().openNode(openNodeId);
+            }}
+          >
+            Open
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (turn.role === "user") {
     return (
       <div className="ml-8 self-end rounded-lg bg-primary/10 px-3 py-2 text-sm whitespace-pre-wrap break-words">
@@ -94,7 +138,10 @@ export default function AiChatPanel() {
   const busy = useChatBusy();
   const notice = useChatNotice();
   const includeNote = useIncludeNote();
-  const { setIncludeNote, clear } = useAiActions();
+  const useTools = useUseTools();
+  const approval = usePendingApproval();
+  const { setIncludeNote, setUseTools, resolveApproval, clear } =
+    useAiActions();
   const { closeChat, openSettings } = useAppStoreActions();
   const editor = useEditorRefStore((s) => s.editor);
 
@@ -105,12 +152,38 @@ export default function AiChatPanel() {
   const host = endpoint.ok ? endpoint.url.host : settings.endpoint;
   const remote = endpoint.ok && !endpoint.loopback;
 
+  // Tools are offered only for models that say they support them. This asks
+  // Ollama about the model; it sends no note text.
+  const [toolsAvailable, setToolsAvailable] = useState(false);
+  useEffect(() => {
+    let current = true;
+    setToolsAvailable(false);
+    if (!settings.model || !checkEndpoint(settings.endpoint).ok) return;
+    (async () => {
+      try {
+        const { createOllamaProvider } =
+          await import("@/lib/ai/provider/ollama");
+        const info = await getModelInfo(
+          createOllamaProvider(settings.endpoint),
+          settings.endpoint,
+          settings.model,
+        );
+        if (current) setToolsAvailable(supportsTools(info));
+      } catch {
+        // Unknown capabilities: leave tools off.
+      }
+    })();
+    return () => {
+      current = false;
+    };
+  }, [settings.endpoint, settings.model]);
+
   // Closing the panel stops anything still being written.
   useEffect(() => () => stopChat(), []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
-  }, [messages, notice]);
+  }, [messages, notice, approval]);
 
   const send = () => {
     if (!draft.trim() || busy || !settings.model) return;
@@ -119,6 +192,7 @@ export default function AiChatPanel() {
       settings,
       editor,
       includeNote: includeNote && !!editor,
+      tools: useTools && toolsAvailable,
       // Clear the box right away, not when the reply finishes.
       onAccepted: () => setDraft(""),
     });
@@ -205,6 +279,13 @@ export default function AiChatPanel() {
         {messages.map((turn) => (
           <Turn key={turn.id} turn={turn} />
         ))}
+        {approval && (
+          <ToolApprovalCard
+            key={approval.id}
+            request={approval}
+            onDecide={(approved) => resolveApproval(approval.id, approved)}
+          />
+        )}
         <div ref={endRef} />
       </div>
 
@@ -227,6 +308,20 @@ export default function AiChatPanel() {
             Include the open note (or your selection)
           </Label>
         </div>
+
+        {toolsAvailable && (
+          <div className="flex items-center gap-2">
+            <Switch
+              id="chat-use-tools"
+              size="sm"
+              checked={useTools}
+              onCheckedChange={setUseTools}
+            />
+            <Label htmlFor="chat-use-tools" className="text-xs">
+              Let the assistant search and edit my notes
+            </Label>
+          </div>
+        )}
 
         <div className="flex items-end gap-2">
           <Textarea

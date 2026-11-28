@@ -20,7 +20,8 @@ import {
 } from "@/store/useAiSettingsStore";
 import { useEditorRefStore } from "@/store/useEditorRefStore";
 import { getVaultActions } from "@/store/useVaultStore";
-import { mockFetch, streamResponse } from "./helpers";
+import { clearCapabilityCache } from "@/lib/ai/capabilities";
+import { jsonResponse, mockFetch, streamResponse } from "./helpers";
 
 const ENDPOINT = "http://localhost:11434";
 const line = (content: string, done = false) =>
@@ -73,6 +74,7 @@ const chatCalls = (m: ReturnType<typeof mockFetch>) =>
   m.mock.calls.filter(([url]) => String(url).endsWith("/api/chat"));
 
 beforeEach(() => {
+  clearCapabilityCache();
   getAiActions().clear();
   useEditorRefStore.getState().setEditor(null);
   getVaultActions().setKeys(new Uint8Array(32), new Uint8Array(32).fill(1));
@@ -121,7 +123,7 @@ describe("AiChatPanel", () => {
 
     type("line one");
     fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(chatCalls(fetchMock)).toHaveLength(0);
 
     fireEvent.keyDown(box, { key: "Enter" });
     await screen.findByText("ok");
@@ -306,5 +308,125 @@ describe("RichText", () => {
     expect(container.querySelector("h1")?.textContent).toBe("Title");
     expect(container.querySelectorAll("li")).toHaveLength(2);
     expect(container.querySelector("pre")?.textContent).toContain("let a = 1;");
+  });
+});
+
+describe("tools in the panel", () => {
+  const toolCallLine = (name: string, args: Record<string, unknown>) =>
+    JSON.stringify({
+      message: {
+        role: "assistant",
+        content: "",
+        tool_calls: [{ function: { name, arguments: args } }],
+      },
+      done: true,
+    }) + "\n";
+
+  // Answers /api/show with the given capabilities and /api/chat with `chat`.
+  const ollamaWith = (
+    capabilities: string[],
+    chat: (init?: RequestInit) => Response,
+  ) =>
+    mockFetch((url, init) =>
+      url.endsWith("/api/show") ? jsonResponse({ capabilities }) : chat(init),
+    );
+
+  it("offers the switch only when the model supports tools, and leaves it off", async () => {
+    ollamaWith(["completion"], reply("x"));
+    const { unmount } = open();
+    await waitFor(() =>
+      expect(document.querySelector("[id=chat-include-note]")).toBeTruthy(),
+    );
+    expect(screen.queryByLabelText(/search and edit my notes/)).toBeNull();
+    unmount();
+
+    clearCapabilityCache();
+    ollamaWith(["completion", "tools"], reply("x"));
+    open();
+    const toggle = await screen.findByLabelText(/search and edit my notes/);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("sends no tools until the user switches them on", async () => {
+    const fetchMock = ollamaWith(["tools"], reply("ok"));
+    open();
+    await screen.findByLabelText(/search and edit my notes/);
+
+    type("hello");
+    send();
+    await screen.findByText("ok");
+    expect(
+      JSON.parse(String(chatCalls(fetchMock)[0][1]?.body)).tools,
+    ).toBeUndefined();
+
+    fireEvent.click(screen.getByLabelText(/search and edit my notes/));
+    type("again");
+    send();
+    await waitFor(() => expect(chatCalls(fetchMock)).toHaveLength(2));
+    const names = JSON.parse(
+      String(chatCalls(fetchMock)[1][1]?.body),
+    ).tools.map((t: { function: { name: string } }) => t.function.name);
+    expect(names).toEqual([
+      "search_notes",
+      "read_note",
+      "edit_note",
+      "create_note",
+    ]);
+  });
+
+  it("shows an approval card for a proposed note, as plain text, and Deny creates nothing", async () => {
+    ollamaWith(["tools"], () =>
+      streamResponse([
+        toolCallLine("create_note", {
+          title: "Plan <b>x</b>",
+          markdown: "Proposed **body**",
+        }),
+      ]),
+    );
+    open();
+    fireEvent.click(await screen.findByLabelText(/search and edit my notes/));
+    type("make a note");
+    send();
+
+    const card = await screen.findByRole("group", { name: "Approval needed" });
+    expect(card.textContent).toContain("Create the note “Plan <b>x</b>”?");
+    expect(card.textContent).toContain("Proposed **body**"); // shown as text
+    expect(card.querySelector("b")).toBeNull();
+    expect(card.querySelector("img")).toBeNull();
+
+    // Busy, so the Stop button is available while waiting.
+    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Deny" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("group", { name: "Approval needed" }),
+      ).toBeNull(),
+    );
+    expect(await screen.findByText(/New note .* declined/)).toBeTruthy();
+  });
+
+  it("Stop while an approval is showing dismisses it and frees the chat", async () => {
+    ollamaWith(["tools"], () =>
+      streamResponse([
+        toolCallLine("create_note", {
+          title: "T",
+          markdown: "body",
+        }),
+      ]),
+    );
+    open();
+    fireEvent.click(await screen.findByLabelText(/search and edit my notes/));
+    type("go");
+    send();
+    await screen.findByRole("group", { name: "Approval needed" });
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("group", { name: "Approval needed" }),
+      ).toBeNull(),
+    );
+    expect(screen.queryByText("Working…")).toBeNull();
+    expect(useAiStore.getState().busy).toBe(false);
   });
 });

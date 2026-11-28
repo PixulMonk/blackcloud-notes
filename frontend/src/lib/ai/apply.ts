@@ -1,6 +1,7 @@
 import type { Editor, JSONContent } from "@tiptap/core";
-import type { Node as PMNode } from "@tiptap/pm/model";
+import type { Node as PMNode, Schema } from "@tiptap/pm/model";
 
+import { plainTextOf } from "@/lib/ai/plainText";
 import type { Scope } from "@/lib/ai/markdown";
 
 // What the editor looked like when the request started. Accepting a result is
@@ -35,26 +36,23 @@ export function isStale(
 // Last line of defence: make sure the blocks fit the editor's schema before
 // handing them over. Anything that doesn't becomes plain paragraphs of text.
 export function fitToSchema(
-  editor: Editor,
+  schema: Schema,
   blocks: JSONContent[],
 ): JSONContent[] {
   try {
-    for (const block of blocks) editor.schema.nodeFromJSON(block).check();
+    for (const block of blocks) schema.nodeFromJSON(block).check();
     return blocks;
   } catch {
-    const text = blocks.map(textOf).join("\n").split(/\n+/).filter(Boolean);
+    const text = blocks
+      .map(plainTextOf)
+      .join("\n")
+      .split(/\n+/)
+      .filter(Boolean);
     return text.map((line) => ({
       type: "paragraph",
       content: [{ type: "text", text: line }],
     }));
   }
-}
-
-function textOf(node: JSONContent): string {
-  if (typeof node.text === "string") return node.text;
-  const children = (node.content ?? []).map(textOf);
-  const blockLike = node.type !== "text" && node.type !== "hardBreak";
-  return children.join(blockLike ? "\n" : "");
 }
 
 // Replaces the original range in a single transaction, so one undo restores
@@ -64,7 +62,7 @@ export function applyReplace(
   snapshot: Snapshot,
   blocks: JSONContent[],
 ): boolean {
-  const content = fitToSchema(editor, blocks);
+  const content = fitToSchema(editor.schema, blocks);
   if (!content.length) return false;
 
   const { from, to, whole } = snapshot.scope;
@@ -97,7 +95,7 @@ export function applyInsertBelow(
   snapshot: Snapshot,
   blocks: JSONContent[],
 ): boolean {
-  const content = fitToSchema(editor, blocks);
+  const content = fitToSchema(editor.schema, blocks);
   if (!content.length) return false;
   const pos = belowPosition(editor, snapshot.scope);
   return editor.chain().focus().insertContentAt(pos, content).run();

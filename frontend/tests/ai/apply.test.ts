@@ -138,7 +138,7 @@ describe("fitToSchema", () => {
   it("passes valid content through unchanged", () => {
     const e = make("x");
     const blocks = [para("fine")];
-    expect(fitToSchema(e, blocks)).toBe(blocks);
+    expect(fitToSchema(e.schema, blocks)).toBe(blocks);
   });
 
   it("falls back to plain paragraphs instead of throwing on invalid content", () => {
@@ -149,7 +149,7 @@ describe("fitToSchema", () => {
         content: [para("not a list item")], // invalid child
       },
     ];
-    const fitted = fitToSchema(e, bad);
+    const fitted = fitToSchema(e.schema, bad);
     expect(fitted).toEqual([para("not a list item")]);
   });
 });

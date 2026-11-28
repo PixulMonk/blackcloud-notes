@@ -39,3 +39,6 @@ export const subscribeToVaultLock = (callback: () => void): (() => void) =>
   useVaultStore.subscribe((state, prevState) => {
     if (prevState.dataEncryptionKey && !state.dataEncryptionKey) callback();
   });
+
+export const getDataEncryptionKey = (): Uint8Array | undefined =>
+  useVaultStore.getState().dataEncryptionKey;

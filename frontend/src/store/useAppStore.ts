@@ -24,3 +24,6 @@ export const useIsChatOpen = () => useAppStore((s) => s.isChatOpen);
 export const useSettingsTab = () => useAppStore((s) => s.settingsTab);
 export const useAppStoreActions = (): AppStateActions =>
   useAppStore((s) => s.actions);
+
+export const getAppActions = (): AppStateActions =>
+  useAppStore.getState().actions;

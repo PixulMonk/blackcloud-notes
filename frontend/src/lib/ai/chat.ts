@@ -1,10 +1,22 @@
 import { ActionBlockedError, makeNonce } from "@/lib/ai/actions";
 import { estimateTokens } from "@/lib/ai/tokens";
+import { TOOL_SPECS, toolsSystemAddendum } from "@/lib/ai/tools/definitions";
 import type { ChatMessage } from "@/lib/ai/provider/types";
+
+export interface ToolActivity {
+  name: string;
+  status: "running" | "done" | "denied" | "error";
+  // Fixed, human-readable text describing what happened.
+  label: string;
+  // A note the assistant created, which can be opened from the chat.
+  openNodeId?: string;
+}
 
 export interface ChatTurn {
   id: string;
-  role: "user" | "assistant";
+  // "tool" turns are a record for the user; they are never sent to the model.
+  role: "user" | "assistant" | "tool";
+  tool?: ToolActivity;
   content: string;
   thinking?: string;
   // Fixed, human-readable text; never a response body.
@@ -23,7 +35,11 @@ export const CHAT_REPLY_RESERVE = 1024;
 // A shared note may take at most this share of the context window.
 const NOTE_SHARE = 0.5;
 
-function systemPrompt(note: NoteContext | undefined, nonce: string): string {
+function systemPrompt(
+  note: NoteContext | undefined,
+  nonce: string,
+  toolsNonce?: string,
+): string {
   const lines = [
     "You are a helpful assistant inside a private note-taking app. You run on the user's own computer.",
     "Answer clearly and concisely, using Markdown. Don't add images or links unless the user asked for them.",
@@ -36,6 +52,7 @@ function systemPrompt(note: NoteContext | undefined, nonce: string): string {
       `<note-${nonce}>\n${note.markdown}\n</note-${nonce}>`,
     );
   }
+  if (toolsNonce) lines.push(toolsSystemAddendum(toolsNonce));
   return lines.join("\n\n");
 }
 
@@ -51,8 +68,10 @@ export function buildChatMessages(args: {
   history: ChatTurn[];
   note?: NoteContext;
   numCtx: number;
+  // Set when the model is given tools; its value is the tag tool results use.
+  toolsNonce?: string;
 }): BuiltChat {
-  const { history, note, numCtx } = args;
+  const { history, note, numCtx, toolsNonce } = args;
 
   if (note && estimateTokens(note.markdown) > numCtx * NOTE_SHARE) {
     throw new ActionBlockedError(
@@ -61,13 +80,19 @@ export function buildChatMessages(args: {
   }
 
   const nonce = makeNonce(note?.markdown ?? "");
-  const system = systemPrompt(note, nonce);
+  const system = systemPrompt(note, nonce, toolsNonce);
 
   const usable = history.filter(
-    (turn) => !turn.error && !turn.pending && turn.content.trim(),
+    (turn) =>
+      (turn.role === "user" || turn.role === "assistant") &&
+      !turn.error &&
+      !turn.pending &&
+      turn.content.trim(),
   );
 
-  let room = numCtx - CHAT_REPLY_RESERVE - estimateTokens(system);
+  // The tool definitions are sent with every request and take room too.
+  const toolsCost = toolsNonce ? estimateTokens(JSON.stringify(TOOL_SPECS)) : 0;
+  let room = numCtx - CHAT_REPLY_RESERVE - estimateTokens(system) - toolsCost;
   const kept: ChatTurn[] = [];
   for (let i = usable.length - 1; i >= 0; i--) {
     const cost = estimateTokens(usable[i].content) + 8;
@@ -89,7 +114,10 @@ export function buildChatMessages(args: {
   return {
     messages: [
       { role: "system", content: system },
-      ...kept.map((turn) => ({ role: turn.role, content: turn.content })),
+      ...kept.map((turn) => ({
+        role: turn.role as "user" | "assistant",
+        content: turn.content,
+      })),
     ],
     dropped: usable.length - kept.length,
   };

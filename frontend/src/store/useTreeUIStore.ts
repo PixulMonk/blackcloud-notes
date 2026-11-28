@@ -69,3 +69,5 @@ export const useTreeUI = (): TreeUIStoreState =>
 
 export const useTreeUIActions = (): TreeUIActions =>
   useTreeUIStore((s) => s.actions);
+
+export const getTreeUIState = (): TreeUIState => useTreeUIStore.getState();
