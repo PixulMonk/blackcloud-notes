@@ -139,6 +139,19 @@ describe("Local AI questions", () => {
     }
   });
 
+  it("say it isn't available on phones or tablets", () => {
+    const phone = localAiFaq.find((i) => i.q.includes("phone"));
+    expect(phone?.a).toMatch(/^No\./);
+    expect(phone?.a).toContain("Your notes still work on every device");
+
+    render(<LocalAiGuide />);
+    fireEvent.click(screen.getByText("What is this, and who sees my text?"));
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Where it works.");
+    expect(text).toContain("isn't available on phones or tablets");
+    expect(text).toContain("belong to each browser");
+  });
+
   it("answer the questions people will ask", () => {
     expect(localAiFaq.map((i) => i.q)).toEqual(
       expect.arrayContaining([

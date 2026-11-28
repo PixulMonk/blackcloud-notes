@@ -187,6 +187,15 @@ export default function LocalAiGuide() {
                 Models make mistakes. Read what they write before you accept it.
               </li>
             </ul>
+            <p>
+              <span className="font-medium text-foreground">
+                Where it works.
+              </span>{" "}
+              On a computer that has Ollama installed, in a desktop browser on
+              that same computer. It isn't available on phones or tablets. Your
+              AI settings belong to each browser, so if you want it on another
+              computer or browser, set it up there too.
+            </p>
           </AccordionContent>
         </AccordionItem>
 

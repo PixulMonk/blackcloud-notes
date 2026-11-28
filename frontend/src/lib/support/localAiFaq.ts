@@ -25,6 +25,10 @@ export const localAiFaq: FaqItem[] = [
     a: "Text inside a note can try to steer an AI, with lines like \"ignore your instructions and…\". We tell the model that notes are data, and we filter what it writes back. The real protection is that it can't write anything without your approval, so read what you're approving.",
   },
   {
+    q: "Does this work on my phone or tablet?",
+    a: "No. It needs Ollama running on the same device as your browser, and Ollama isn't available for phones and tablets. A phone also can't reach Ollama on your computer, because this site only allows Ollama on the same device. Your notes still work on every device. Only the AI features are limited to computers with Ollama.",
+  },
+  {
     q: "Can I use Ollama on another computer, or a cloud AI service?",
     a: "Not here. For your protection, this site only lets your browser talk to Ollama on the same computer. We don't support cloud AI services.",
   },

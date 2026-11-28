@@ -174,7 +174,8 @@ export default function AdvancedSection() {
             <Label htmlFor="ai-enabled">AI features (Ollama)</Label>
             <p className="text-xs text-muted-foreground mt-1">
               Summarize, rewrite, and chat using a model that runs on your own
-              computer. Off by default.
+              computer. Off by default. Needs Ollama on this computer, so it
+              isn't available on phones or tablets.
             </p>
           </div>
           <Switch
