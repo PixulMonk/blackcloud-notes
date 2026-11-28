@@ -13,6 +13,10 @@ export const faqSections: FaqSection[] = [
     category: "Privacy & Security",
     items: [
       {
+        q: "Can I use AI with my notes? Is it private?",
+        a: 'Optionally, with a model that runs on your own computer. You turn it on yourself. See "Use AI on your own computer" near the top of this page for how it works and who sees your text.',
+      },
+      {
         q: "Can BlackCloud read my notes?",
         a: "No. Your notes are encrypted on your device before they're sent to our servers. BlackCloud does not have access to the encryption keys needed to decrypt your notes, so we cannot read their contents.",
       },
@@ -83,36 +87,6 @@ export const faqSections: FaqSection[] = [
       {
         q: "Can I restore a deleted note?",
         a: "Yes, as long as it's still in Trash. Permanently deleted notes can't be recovered.",
-      },
-    ],
-  },
-
-  {
-    category: "Local AI (optional)",
-    items: [
-      {
-        q: "Does BlackCloud see what I send to the AI?",
-        a: "No. The text goes from your browser straight to Ollama on your own computer. It doesn't pass through our servers. It isn't encrypted on the way, because Ollama has to read it, so anything else that can watch your computer's traffic or Ollama's logs could see it too.",
-      },
-      {
-        q: "Is the AI's writing encrypted when it's saved?",
-        a: "Yes. If you accept something into a note, it's saved like anything else you write: encrypted on your device before it's sent to us.",
-      },
-      {
-        q: "Is my chat saved?",
-        a: "No. It only exists in your browser's memory. It's cleared when you lock your vault, log out, turn AI off, or reload the page.",
-      },
-      {
-        q: "Can the AI change my notes without asking?",
-        a: "No. Summaries and rewrites show you the result first, and nothing changes until you accept. If you turn on note tools in chat, every edit and every new note is shown to you and needs your approval. Accepted changes can be undone with Ctrl+Z.",
-      },
-      {
-        q: "What if a note tries to give the AI instructions?",
-        a: "Text inside a note can try to steer an AI, with lines like \"ignore your instructions and…\". We tell the model that notes are data, and we filter what it writes back. The real protection is that it can't write anything without your approval, so read what you're approving.",
-      },
-      {
-        q: "Can I use Ollama on another computer, or a cloud AI service?",
-        a: "Not here. For your protection, this site only lets your browser talk to Ollama on the same computer. We don't support cloud AI services.",
       },
     ],
   },

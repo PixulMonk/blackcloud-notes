@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { describeDiagnosis } from "@/lib/ai/diagnosticCopy";
 import type { DiagnoseStatus } from "@/lib/ai/provider/types";
+import { localAiFaq } from "@/lib/support/localAiFaq";
 import { useAppStoreActions } from "@/store/useAppStore";
 
 const FALLBACK_ORIGIN = "https://app.blackcloudhq.com";
@@ -329,6 +330,22 @@ export default function LocalAiGuide() {
               done in parts, and rewrites ask you to select less. You can raise
               the context size in Settings, at the cost of more memory.
             </p>
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="questions">
+          <AccordionTrigger className="text-left text-sm">
+            Common questions
+          </AccordionTrigger>
+          <AccordionContent className="text-sm text-muted-foreground">
+            <dl className="space-y-4">
+              {localAiFaq.map((item) => (
+                <div key={item.q}>
+                  <dt className="font-medium text-foreground">{item.q}</dt>
+                  <dd className="mt-1">{item.a}</dd>
+                </div>
+              ))}
+            </dl>
           </AccordionContent>
         </AccordionItem>
 

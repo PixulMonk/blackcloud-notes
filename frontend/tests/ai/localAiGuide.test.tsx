@@ -6,6 +6,7 @@ import SupportPage from "@/pages/SupportPage";
 import { describeDiagnosis } from "@/lib/ai/diagnosticCopy";
 import type { DiagnoseStatus } from "@/lib/ai/provider/types";
 import faqSections from "@/lib/support/faq";
+import { localAiFaq } from "@/lib/support/localAiFaq";
 
 afterEach(cleanup);
 
@@ -126,13 +127,20 @@ describe("LocalAiGuide", () => {
   });
 });
 
-describe("FAQ: Local AI", () => {
-  const section = faqSections.find((s) => s.category === "Local AI (optional)");
+describe("Local AI questions", () => {
+  it("live inside the guide, not as a separate FAQ section", () => {
+    expect(faqSections.some((s) => /local ai/i.test(s.category))).toBe(false);
 
-  it("exists, with honest answers to the questions people will ask", () => {
-    expect(section).toBeTruthy();
-    const questions = section!.items.map((i) => i.q);
-    expect(questions).toEqual(
+    render(<LocalAiGuide />);
+    fireEvent.click(screen.getByText("Common questions"));
+    for (const item of localAiFaq) {
+      expect(screen.getByText(item.q)).toBeTruthy();
+      expect(document.body.textContent).toContain(item.a);
+    }
+  });
+
+  it("answer the questions people will ask", () => {
+    expect(localAiFaq.map((i) => i.q)).toEqual(
       expect.arrayContaining([
         "Does BlackCloud see what I send to the AI?",
         "Is the AI's writing encrypted when it's saved?",
@@ -143,22 +151,30 @@ describe("FAQ: Local AI", () => {
     );
   });
 
-  it("says plainly that text reaches Ollama unencrypted", () => {
-    const answer = section!.items.find((i) =>
+  it("say plainly that text reaches Ollama unencrypted", () => {
+    const answer = localAiFaq.find((i) =>
       i.q.startsWith("Does BlackCloud see"),
     )!.a;
     expect(answer).toContain("isn't encrypted on the way");
     expect(answer).toContain("our servers");
   });
 
-  it("doesn't use 'zero-knowledge' or overclaim", () => {
-    for (const item of section!.items) {
+  it("don't use 'zero-knowledge' or overclaim", () => {
+    for (const item of localAiFaq) {
       const text = `${item.q} ${item.a}`.toLowerCase();
       expect(text).not.toContain("zero-knowledge");
       expect(text).not.toMatch(
         /\b(100%|guarantee|completely secure|unhackable)\b/,
       );
     }
+  });
+
+  it("are pointed to from Privacy & Security", () => {
+    const privacy = faqSections.find(
+      (s) => s.category === "Privacy & Security",
+    )!;
+    const pointer = privacy.items.find((i) => i.q.startsWith("Can I use AI"));
+    expect(pointer?.a).toContain("Use AI on your own computer");
   });
 });
 
@@ -171,6 +187,6 @@ describe("SupportPage", () => {
       guide.compareDocumentPosition(firstFaq) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(screen.getByText("Local AI (optional)")).toBeTruthy();
+    expect(screen.queryByText("Local AI (optional)")).toBeNull();
   });
 });
