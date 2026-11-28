@@ -1,5 +1,5 @@
 import { LlmError } from "@/lib/ai/errors";
-import { cleanReply } from "@/lib/ai/reply";
+import { collectReply } from "@/lib/ai/stream";
 import {
   budgetFor,
   chunkMarkdown,
@@ -127,25 +127,24 @@ async function streamReply(
   part: Progress["part"],
   report: boolean,
 ): Promise<ActionResult> {
-  let raw = "";
-  let thinkingField = "";
-
-  for await (const chunk of options.provider.chat({
-    model: options.model,
-    numCtx: options.numCtx,
-    messages,
-    think: options.supportsThinking ? false : undefined,
-    signal: options.signal,
-  })) {
-    if (chunk.content) raw += chunk.content;
-    if (chunk.thinking) thinkingField += chunk.thinking;
-    if (report || part) {
-      const { content, thinking } = cleanReply(raw, thinkingField);
-      options.onProgress({ content: report ? content : "", thinking, part });
-    }
-  }
-
-  const { content, thinking } = cleanReply(raw, thinkingField, true);
+  const { content, thinking } = await collectReply(
+    options.provider,
+    {
+      model: options.model,
+      numCtx: options.numCtx,
+      messages,
+      think: options.supportsThinking ? false : undefined,
+      signal: options.signal,
+    },
+    report || part
+      ? (delta) =>
+          options.onProgress({
+            content: report ? delta.content : "",
+            thinking: delta.thinking,
+            part,
+          })
+      : undefined,
+  );
   if (!content) throw new LlmError("bad_response");
   return { content, thinking };
 }

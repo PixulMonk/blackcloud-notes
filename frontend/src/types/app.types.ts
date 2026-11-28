@@ -17,6 +17,7 @@ export interface AppState {
   activeView: AppView;
   isSettingsOpen: boolean;
   settingsTab: SettingsTab;
+  isChatOpen: boolean;
   actions: AppStateActions;
 }
 
@@ -25,4 +26,6 @@ export interface AppStateActions {
   openSettings: (tab: SettingsTab) => void;
   closeSettings: () => void;
   setSettingsTab: (tab: SettingsTab) => void;
+  toggleChat: () => void;
+  closeChat: () => void;
 }

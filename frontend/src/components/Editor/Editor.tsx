@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EditorContent, EditorContext } from "@tiptap/react";
 import { PenLine } from "lucide-react";
 
@@ -6,6 +6,7 @@ import useEditorSetup from "@/hooks/useEditorSetup";
 import useEditorContent from "@/hooks/useEditorContent";
 import useEditorSync from "@/hooks/useEditorSync";
 import { useTreeUI } from "@/store/useTreeUIStore";
+import { useEditorRefStore } from "@/store/useEditorRefStore";
 
 import MenuBar from "./MenuBar";
 import { SkeletonText } from "./SkeletonText";
@@ -31,6 +32,13 @@ const Editor = () => {
   );
 
   useEditorSync(editor, selectedFileId);
+
+  // Lets the AI chat see the open note.
+  const setActiveEditor = useEditorRefStore((s) => s.setEditor);
+  useEffect(() => {
+    setActiveEditor(editor);
+    return () => setActiveEditor(null);
+  }, [editor, setActiveEditor]);
 
   const isEmpty = !isFetchingContent && (editor?.isEmpty ?? true);
 

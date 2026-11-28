@@ -90,3 +90,15 @@ export const useAiSettingsActions = (): AiSettingsActions =>
   useAiSettingsStore((s) => s.actions);
 export const useAiEnabled = (): boolean =>
   useAiSettingsStore((s) => selectStable(s).enabled);
+
+// For code outside React components.
+export const getAiSettings = (): AiSettings =>
+  selectStable(useAiSettingsStore.getState());
+
+export const subscribeToAiEnabled = (
+  callback: (enabled: boolean) => void,
+): (() => void) =>
+  useAiSettingsStore.subscribe((state, prev) => {
+    const now = selectSettings(state).enabled;
+    if (now !== selectSettings(prev).enabled) callback(now);
+  });

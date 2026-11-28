@@ -21,6 +21,9 @@ import {
 } from "@/lib/ai/markdown";
 import { createOllamaProvider } from "@/lib/ai/provider/ollama";
 import { getDataActions } from "@/store/useDataStore";
+import { sendChatMessage } from "@/lib/ai/chatRunner";
+import { DEFAULT_AI_SETTINGS } from "@/store/useAiSettingsStore";
+import { getAiActions, useAiStore } from "@/store/useAiStore";
 import { mockFetch, streamResponse } from "./helpers";
 
 const ENDPOINT = "http://localhost:11434";
@@ -203,6 +206,53 @@ describe("note text never reaches BlackCloud's backend", () => {
   });
 });
 
+describe("chat never reaches BlackCloud's backend either", () => {
+  const settings = {
+    ...DEFAULT_AI_SETTINGS,
+    enabled: true,
+    endpoint: ENDPOINT,
+    model: "llama3.2",
+  };
+
+  it("a conversation about the open note sends nothing to the backend or to storage", async () => {
+    getAiActions().clear();
+    const fetchMock = ollamaReply();
+
+    await sendChatMessage({
+      text: "What does my note say about CHAT-QUESTION-MARKER-5521?",
+      settings,
+      editor,
+      includeNote: true,
+    });
+
+    // The note and question did go to Ollama (so this isn't vacuous)...
+    const bodies = fetchMock.mock.calls.map(([, init]) => String(init?.body));
+    expect(bodies.some((b) => b.includes(NOTE_MARKER))).toBe(true);
+    expect(bodies.some((b) => b.includes("CHAT-QUESTION-MARKER-5521"))).toBe(
+      true,
+    );
+    for (const [url] of fetchMock.mock.calls) {
+      expect(String(url).startsWith(`${ENDPOINT}/`)).toBe(true);
+    }
+
+    // ...and nowhere else.
+    expect(backend).toHaveLength(0);
+    const stored =
+      JSON.stringify({ ...localStorage }) +
+      JSON.stringify({ ...sessionStorage });
+    for (const secret of [
+      NOTE_MARKER,
+      MODEL_MARKER,
+      "CHAT-QUESTION-MARKER-5521",
+    ]) {
+      expect(stored).not.toContain(secret);
+    }
+    // It is held in memory, to be wiped on lock.
+    expect(useAiStore.getState().messages).toHaveLength(2);
+    getAiActions().clear();
+  });
+});
+
 describe("failure paths don't leak either", () => {
   it("a failed or cancelled request leaves no trace in errors or backend calls", async () => {
     mockFetch(
@@ -248,6 +298,14 @@ describe("structural guarantees", () => {
     expect(src("hooks/useEditorSync.ts")).toContain("saveNoteContent(");
   });
 
+  it("the chat store never persists anything", () => {
+    // Code only: the file's comments say what it doesn't do.
+    const code = src("store/useAiStore.ts")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/.*$/gm, "");
+    expect(code).not.toMatch(/persist|localStorage|sessionStorage|indexedDB/i);
+  });
+
   it("AI code has no way to reach the backend HTTP client", () => {
     const files = [
       "lib/ai/actions.ts",
@@ -255,8 +313,17 @@ describe("structural guarantees", () => {
       "lib/ai/markdown.ts",
       "lib/ai/sanitize.ts",
       "lib/ai/provider/ollama.ts",
+      "lib/ai/stream.ts",
+      "lib/ai/chat.ts",
+      "lib/ai/chatRunner.ts",
+      "store/useAiStore.ts",
+      "store/useAiSettingsStore.ts",
       "components/ai/AiResultDialog.tsx",
       "components/ai/AiToolbarButton.tsx",
+      "components/ai/AiChatPanel.tsx",
+      "components/ai/AiChatDock.tsx",
+      "components/ai/AiChatButton.tsx",
+      "components/ai/RichText.tsx",
     ];
     for (const file of files) {
       const text = src(file);
@@ -276,8 +343,14 @@ describe("structural guarantees", () => {
       "lib/ai/sanitize.ts",
       "lib/ai/reply.ts",
       "lib/ai/tokens.ts",
+      "lib/ai/stream.ts",
+      "lib/ai/chat.ts",
+      "lib/ai/chatRunner.ts",
+      "store/useAiStore.ts",
       "components/ai/AiResultDialog.tsx",
       "components/ai/AiToolbarButton.tsx",
+      "components/ai/AiChatPanel.tsx",
+      "components/ai/RichText.tsx",
     ];
     for (const file of others)
       expect(src(file), file).not.toMatch(/\bfetch\s*\(/);

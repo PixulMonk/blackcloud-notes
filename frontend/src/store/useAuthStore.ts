@@ -10,6 +10,8 @@ import type {
 } from "@/types/auth.types";
 import type { LoginMetaDetaResponse } from "@/types/encryption.types";
 import { toBase64 } from "@/lib/crypto/crypto-utils";
+import { getVaultActions } from "@/store/useVaultStore";
+import { getDataActions } from "@/store/useDataStore";
 
 const useAuthStore = create<AuthState>((set) => ({
   user: null,
@@ -203,6 +205,10 @@ const useAuthStore = create<AuthState>((set) => ({
 
       try {
         await axiosInstance.post(`auth/logout`);
+        // Leaving must also lock the vault: drop the keys and everything
+        // decrypted with them, so nothing readable stays in memory.
+        getVaultActions().clearKeys();
+        getDataActions().resetData();
         set({
           user: null,
           isAuthenticated: false,
@@ -396,6 +402,9 @@ export const useAuth = (): AuthStoreState =>
 
 export const useAuthActions = (): AuthStateActions =>
   useAuthStore((s) => s.actions);
+
+export const getAuthActions = (): AuthStateActions =>
+  useAuthStore.getState().actions;
 
 export const subscribeToUserId = (
   callback: (userId: string | null) => void,
