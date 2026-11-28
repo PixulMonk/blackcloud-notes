@@ -122,7 +122,7 @@ const TROUBLESHOOTING: Array<{
   },
 ];
 
-export const GUIDE_HEADING = "Use AI with Ollama (optional)";
+export const GUIDE_HEADING = "Use AI on your own computer (optional)";
 
 export default function LocalAiGuide() {
   const { openSettings } = useAppStoreActions();
@@ -140,8 +140,9 @@ export default function LocalAiGuide() {
         {GUIDE_HEADING}
       </h2>
       <p className="mb-2 text-sm text-muted-foreground">
-        Summarize, rewrite and chat using a model that runs on your own
-        computer. It's off until you turn it on.
+        Summarize, rewrite and chat using an AI model that runs on your own
+        computer, through a free program called Ollama. It's off until you turn
+        it on.
       </p>
 
       <Accordion type="single" collapsible>
