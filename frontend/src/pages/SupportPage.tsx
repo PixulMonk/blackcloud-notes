@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import faqSections from "@/lib/support/faq";
+import LocalAiGuide from "@/components/support/LocalAiGuide";
 
 const MAX_MESSAGE_LENGTH = 1500;
 
@@ -67,6 +68,8 @@ function SupportPage() {
       <p className="text-sm text-muted-foreground mb-8">
         Answers to common questions, or reach out below.
       </p>
+
+      <LocalAiGuide />
 
       <div className="flex flex-col gap-8 mb-12">
         {faqSections.map((section) => (

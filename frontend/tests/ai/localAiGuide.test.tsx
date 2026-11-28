@@ -1,0 +1,176 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import LocalAiGuide, { GUIDE_HEADING } from "@/components/support/LocalAiGuide";
+import SupportPage from "@/pages/SupportPage";
+import { describeDiagnosis } from "@/lib/ai/diagnosticCopy";
+import type { DiagnoseStatus } from "@/lib/ai/provider/types";
+import faqSections from "@/lib/support/faq";
+
+afterEach(cleanup);
+
+// The accordion shows one section at a time, so open each in turn and
+// collect everything the guide says.
+function readWholeGuide(): Record<string, string> {
+  const sections: Record<string, string> = {};
+  for (const trigger of screen.getAllByRole("button", { expanded: false })) {
+    const name = trigger.textContent ?? "";
+    if (!name) continue;
+    fireEvent.click(trigger);
+    const open = document.querySelector('[data-state="open"][role="region"]');
+    sections[name] = open?.textContent ?? "";
+  }
+  return sections;
+}
+
+const origin = window.location.origin;
+
+describe("LocalAiGuide", () => {
+  it("is titled, and says it's optional and off by default", () => {
+    render(<LocalAiGuide />);
+    expect(screen.getByText(GUIDE_HEADING)).toBeTruthy();
+    expect(screen.getByText(/off until you turn it on/)).toBeTruthy();
+  });
+
+  it("tells the truth about who sees the text", () => {
+    render(<LocalAiGuide />);
+    fireEvent.click(screen.getByText("What is this, and who sees my text?"));
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("It doesn't pass through BlackCloud's servers");
+    expect(text).toContain("isn't encrypted on the way");
+    expect(text).toContain("encrypted before it's saved");
+    expect(text).toContain("Chat isn't saved anywhere");
+  });
+
+  it("gives the real site address, with the command for every platform", () => {
+    render(<LocalAiGuide />);
+    fireEvent.click(screen.getByText("Set it up"));
+    const code = [...document.querySelectorAll("pre code")].map(
+      (c) => c.textContent,
+    );
+
+    expect(code).toContain(origin);
+    expect(code).toContain(`launchctl setenv OLLAMA_ORIGINS "${origin}"`);
+    expect(
+      code.some((c) => c?.includes(`Environment="OLLAMA_ORIGINS=${origin}"`)),
+    ).toBe(true);
+    expect(code).toContain("sudo systemctl edit ollama.service");
+    expect(code).toContain("ollama pull llama3.2");
+    expect(code).toContain(`OLLAMA_ORIGINS="${origin}" ollama serve`);
+
+    const text = document.body.textContent ?? "";
+    for (const platform of ["macOS", "Linux (systemd)", "Windows"]) {
+      expect(text).toContain(platform);
+    }
+    expect(text).toMatch(/Edit environment variables for your account/);
+    expect(text).toMatch(/restart/i);
+  });
+
+  it("warns against allowing every site", () => {
+    render(<LocalAiGuide />);
+    fireEvent.click(screen.getByText("Set it up"));
+    expect(document.body.textContent).toMatch(/Don't use\s*\*/);
+    expect(document.body.textContent).toMatch(/any website you visit/);
+  });
+
+  it("links open safely in a new tab", () => {
+    render(<LocalAiGuide />);
+    fireEvent.click(screen.getByText("Set it up"));
+    for (const link of document.querySelectorAll("a")) {
+      expect(link.getAttribute("rel")).toContain("noopener");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("href")).toMatch(/^https:\/\/ollama\.com/);
+    }
+  });
+
+  describe("troubleshooting", () => {
+    const failures: Array<Exclude<DiagnoseStatus, "ok">> = [
+      "invalid_url",
+      "blocked_by_csp",
+      "mixed_content",
+      "cors",
+      "blocked_by_browser",
+      "not_ollama",
+      "unreachable",
+    ];
+
+    it("has an entry for every problem the connection test can report, under the same name", () => {
+      render(<LocalAiGuide />);
+      fireEvent.click(screen.getByText("Troubleshooting"));
+      const text = document.body.textContent ?? "";
+      for (const status of failures) {
+        expect(text, status).toContain(describeDiagnosis({ status }).title);
+      }
+    });
+
+    it("explains the fixes people actually need", () => {
+      render(<LocalAiGuide />);
+      fireEvent.click(screen.getByText("Troubleshooting"));
+      const text = document.body.textContent ?? "";
+      expect(text).toContain("ollama serve");
+      expect(text).toContain("restart Ollama completely");
+      expect(text).toMatch(/lock icon/);
+      expect(text).toMatch(/Brave/);
+      expect(text).toContain("ollama list");
+      expect(text).toMatch(/context size/);
+      expect(text).toContain("11434");
+    });
+  });
+
+  it("never uses the term 'zero-knowledge'", () => {
+    render(<LocalAiGuide />);
+    const everything =
+      Object.values(readWholeGuide()).join(" ") + document.body.textContent;
+    expect(everything.toLowerCase()).not.toContain("zero-knowledge");
+    expect(everything.length).toBeGreaterThan(2000); // it really read all sections
+  });
+});
+
+describe("FAQ: Local AI", () => {
+  const section = faqSections.find((s) => s.category === "Local AI (optional)");
+
+  it("exists, with honest answers to the questions people will ask", () => {
+    expect(section).toBeTruthy();
+    const questions = section!.items.map((i) => i.q);
+    expect(questions).toEqual(
+      expect.arrayContaining([
+        "Does BlackCloud see what I send to the AI?",
+        "Is the AI's writing encrypted when it's saved?",
+        "Is my chat saved?",
+        "Can the AI change my notes without asking?",
+        "What if a note tries to give the AI instructions?",
+      ]),
+    );
+  });
+
+  it("says plainly that text reaches Ollama unencrypted", () => {
+    const answer = section!.items.find((i) =>
+      i.q.startsWith("Does BlackCloud see"),
+    )!.a;
+    expect(answer).toContain("isn't encrypted on the way");
+    expect(answer).toContain("our servers");
+  });
+
+  it("doesn't use 'zero-knowledge' or overclaim", () => {
+    for (const item of section!.items) {
+      const text = `${item.q} ${item.a}`.toLowerCase();
+      expect(text).not.toContain("zero-knowledge");
+      expect(text).not.toMatch(
+        /\b(100%|guarantee|completely secure|unhackable)\b/,
+      );
+    }
+  });
+});
+
+describe("SupportPage", () => {
+  it("shows the guide above the FAQ", () => {
+    render(<SupportPage />);
+    const guide = screen.getByText(GUIDE_HEADING);
+    const firstFaq = screen.getByText("Privacy & Security");
+    expect(
+      guide.compareDocumentPosition(firstFaq) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByText("Local AI (optional)")).toBeTruthy();
+  });
+});
