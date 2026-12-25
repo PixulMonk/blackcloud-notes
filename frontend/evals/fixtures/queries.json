@@ -1,0 +1,280 @@
+[
+  {
+    "id": "q01",
+    "type": "paraphrase",
+    "query": "How much will the paid plans cost each month?",
+    "relevant": {
+      "n01": 3,
+      "n02": 1
+    },
+    "keywords": [
+      "$6",
+      "$15"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q02",
+    "type": "paraphrase",
+    "query": "Why did the browser tab on the stats screen keep eating RAM?",
+    "relevant": {
+      "n06": 3
+    },
+    "keywords": [
+      "listener",
+      "cleanup"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q03",
+    "type": "exact",
+    "query": "PgBouncer",
+    "relevant": {
+      "n05": 3
+    },
+    "keywords": [
+      "transaction mode"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q04",
+    "type": "paraphrase",
+    "query": "What oven temperature do I use for bread?",
+    "relevant": {
+      "n10": 3
+    },
+    "keywords": [
+      "230"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q05",
+    "type": "multi",
+    "query": "What do I still need to sort out before the Japan trip?",
+    "relevant": {
+      "n13": 3,
+      "n14": 3
+    },
+    "keywords": [
+      "ryokan",
+      "adapter"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q06",
+    "type": "paraphrase",
+    "query": "When do I next get my teeth checked?",
+    "relevant": {
+      "n16": 3
+    },
+    "keywords": [
+      "January 9"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q07",
+    "type": "paraphrase",
+    "query": "How fast am I aiming to go in the race this spring?",
+    "relevant": {
+      "n15": 3
+    },
+    "keywords": [
+      "5:30"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q08",
+    "type": "paraphrase",
+    "query": "How do I tidy up my last few commits?",
+    "relevant": {
+      "n07": 3
+    },
+    "keywords": [
+      "rebase -i"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q09",
+    "type": "paraphrase",
+    "query": "How can text similarity be measured numerically?",
+    "relevant": {
+      "n18": 3
+    },
+    "keywords": [
+      "cosine"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q10",
+    "type": "paraphrase",
+    "query": "How much should I be putting aside every month?",
+    "relevant": {
+      "n22": 3
+    },
+    "keywords": [
+      "500"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q11",
+    "type": "vague",
+    "query": "What did we decide about pricing?",
+    "relevant": {
+      "n01": 3,
+      "n26": 1,
+      "n02": 1
+    },
+    "keywords": [
+      "three tiers",
+      "20%"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q12",
+    "type": "paraphrase",
+    "query": "How have I felt since changing my morning routine?",
+    "relevant": {
+      "n21": 3
+    },
+    "keywords": [
+      "sleeping"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q13",
+    "type": "paraphrase",
+    "query": "What can I get my mother for her present?",
+    "relevant": {
+      "n24": 3
+    },
+    "keywords": [
+      "mug"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q14",
+    "type": "exact",
+    "query": "192.168.1.1",
+    "relevant": {
+      "n23": 3
+    },
+    "keywords": [
+      "router"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q15",
+    "type": "paraphrase",
+    "query": "Which API call is throttled the most?",
+    "relevant": {
+      "n09": 3
+    },
+    "keywords": [
+      "export",
+      "2 per hour"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q16",
+    "type": "multi",
+    "query": "Which local services does the app need, and how are database connections managed?",
+    "relevant": {
+      "n08": 3,
+      "n05": 2
+    },
+    "keywords": [
+      "redis",
+      "PgBouncer"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q17",
+    "type": "paraphrase",
+    "query": "Dispute with my old landlord over the money he is holding",
+    "relevant": {
+      "n20": 3
+    },
+    "keywords": [
+      "deposit",
+      "photos"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q18",
+    "type": "paraphrase",
+    "query": "What can I cook with a can of coconut milk?",
+    "relevant": {
+      "n12": 3
+    },
+    "keywords": [
+      "curry"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q19",
+    "type": "exact",
+    "query": "plumber",
+    "relevant": {
+      "n25": 3
+    },
+    "keywords": [
+      "tap"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q20",
+    "type": "vague",
+    "query": "Did anyone have concerns about how the launch plan was reached?",
+    "relevant": {
+      "n26": 3,
+      "n01": 1
+    },
+    "keywords": [
+      "too quickly",
+      "discount"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q21",
+    "type": "unanswerable",
+    "query": "What is my passport number?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q22",
+    "type": "unanswerable",
+    "query": "What did I decide about the Berlin conference?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q23",
+    "type": "unanswerable",
+    "query": "What was my last blood pressure reading?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  }
+]

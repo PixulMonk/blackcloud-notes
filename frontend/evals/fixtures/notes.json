@@ -1,0 +1,184 @@
+[
+  {
+    "id": "n01",
+    "title": "Pricing meeting",
+    "path": "Work",
+    "updatedAt": "2026-03-12",
+    "markdown": "# Pricing meeting\n\nAttendees: Dana, Luis, me.\n\n## Decision\nWe go with **three tiers**: Free, Plus at $6/month, and Team at $15 per seat/month.\nAnnual billing gets a 20% discount. Launch date is April 1. Dana owns the rollout.\n\n## Open items\n- Student discount still undecided\n- Need legal to review the refund wording"
+  },
+  {
+    "id": "n02",
+    "title": "Pricing ideas (brainstorm)",
+    "path": "Work",
+    "updatedAt": "2026-02-20",
+    "markdown": "# Pricing ideas\n\nEarly brainstorm, before the meeting.\n\n- Option A: two tiers only, Free and Pro\n- Option B: one flat price of $10/month for everything\n- Usage-based pricing: rejected, too hard to explain\n\nLeaning toward option B for now. (Superseded, see meeting notes.)"
+  },
+  {
+    "id": "n03",
+    "title": "Q2 roadmap",
+    "path": "Work",
+    "updatedAt": "2026-03-30",
+    "markdown": "# Q2 roadmap\n\n1. Offline mode (largest item)\n2. Import from Obsidian and Markdown folders\n3. Shared folders for teams\n4. Faster search\n\nStretch: mobile app beta. Hiring a second designer would unblock the mobile work."
+  },
+  {
+    "id": "n04",
+    "title": "New hire onboarding checklist",
+    "path": "Work",
+    "updatedAt": "2026-01-15",
+    "markdown": "# Onboarding checklist\n\n- [ ] Laptop provisioned and disk encryption on\n- [ ] Add to the password manager vault\n- [ ] VPN profile installed\n- [ ] Access to staging environment\n- [ ] Intro 1:1 with each team lead in week one"
+  },
+  {
+    "id": "n05",
+    "title": "Postgres connection pooling",
+    "path": "Dev",
+    "updatedAt": "2026-04-08",
+    "markdown": "# Postgres connection pooling\n\nWe run PgBouncer in front of the database in **transaction mode**.\nPool size is 20 per app instance. Because of transaction mode, session-level\nprepared statements break; disable them in the driver config.\n\nSymptom when misconfigured: \"prepared statement does not exist\" errors under load."
+  },
+  {
+    "id": "n06",
+    "title": "Memory leak in the dashboard",
+    "path": "Dev",
+    "updatedAt": "2026-05-02",
+    "markdown": "# Memory leak in the dashboard\n\nThe browser tab grew past 2 GB after an hour on the Dashboard page.\nHeap snapshot showed thousands of detached DOM nodes.\n\n**Cause:** a resize listener was added in useEffect but never removed.\n**Fix:** return a cleanup function from the effect that calls removeEventListener.\nVerified: heap stays flat after 30 minutes."
+  },
+  {
+    "id": "n07",
+    "title": "Git cheatsheet",
+    "path": "Dev",
+    "updatedAt": "2025-11-19",
+    "markdown": "# Git cheatsheet\n\n```bash\ngit rebase -i HEAD~3     # squash or reword the last 3 commits\ngit stash -u             # stash including untracked files\ngit reflog               # find a commit you lost\ngit restore --staged .   # unstage everything\n```"
+  },
+  {
+    "id": "n08",
+    "title": "Local dev environment",
+    "path": "Dev",
+    "updatedAt": "2026-02-03",
+    "markdown": "# Local dev environment\n\nRun `docker compose up` to start the services:\n\n| Service  | Port |\n|----------|------|\n| postgres | 5432 |\n| redis    | 6379 |\n| maildev  | 1080 |\n\nCopy .env.example to .env first. The app itself runs outside Docker on port 3000."
+  },
+  {
+    "id": "n09",
+    "title": "API rate limits",
+    "path": "Dev",
+    "updatedAt": "2026-03-01",
+    "markdown": "# API rate limits\n\n| Endpoint        | Limit        |\n|-----------------|--------------|\n| POST /login     | 5 per minute |\n| POST /notes     | 60 per minute|\n| GET /notes      | 300 per minute|\n| POST /export    | 2 per hour   |\n\nExport is the most restricted because it is the most expensive."
+  },
+  {
+    "id": "n10",
+    "title": "Sourdough loaf",
+    "path": "Recipes",
+    "updatedAt": "2025-12-14",
+    "markdown": "# Sourdough loaf\n\n- 500 g bread flour\n- 350 g water\n- 100 g active starter\n- 10 g salt\n\nMix, rest 30 min, fold every 30 min for 2 hours. Bulk ferment about 5 hours at room\ntemperature, shape, proof overnight in the fridge. Bake in a Dutch oven at 230 C:\n20 minutes lid on, 25 minutes lid off."
+  },
+  {
+    "id": "n11",
+    "title": "Pancakes",
+    "path": "Recipes",
+    "updatedAt": "2025-10-05",
+    "markdown": "# Pancakes\n\n1 cup flour, 1 egg, 1 cup milk, 2 tbsp sugar, pinch of salt. Fry on medium heat."
+  },
+  {
+    "id": "n12",
+    "title": "Thai green curry",
+    "path": "Recipes",
+    "updatedAt": "2026-01-22",
+    "markdown": "# Thai green curry\n\n- 2 tbsp green curry paste\n- 1 can coconut milk\n- chicken thigh or tofu\n- Thai basil, bamboo shoots, fish sauce, a little palm sugar\n\nFry the paste for a minute, add half the coconut milk, then the protein, then the rest.\nSimmer 15 minutes. Serve with jasmine rice."
+  },
+  {
+    "id": "n13",
+    "title": "Japan trip plan",
+    "path": "Travel",
+    "updatedAt": "2026-06-10",
+    "markdown": "# Japan trip plan\n\n- Flights: out on October 14, back October 27\n- Tokyo: 5 nights, hotel in Shinjuku\n- Kyoto: 3 nights, near the station\n- Day trip to Nara\n\nBook the Kyoto ryokan before July, it fills up."
+  },
+  {
+    "id": "n14",
+    "title": "Japan packing list",
+    "path": "Travel",
+    "updatedAt": "2026-09-30",
+    "markdown": "# Japan packing list\n\n- Passport (check it is valid for 6+ months)\n- Rail pass voucher, exchange on arrival\n- Type A plug adapter\n- Pocket wifi reservation\n- Comfortable walking shoes\n- Cash in yen, many small shops are cash only"
+  },
+  {
+    "id": "n15",
+    "title": "Running log",
+    "path": "Health",
+    "updatedAt": "2026-11-28",
+    "markdown": "# Running log\n\nGoal: half marathon in May at 5:30 per km pace.\n\n| Date   | Distance | Pace |\n|--------|----------|------|\n| Nov 14 | 8 km     | 6:05 |\n| Nov 21 | 10 km    | 5:58 |\n| Nov 28 | 12 km    | 5:49 |\n\nKnee felt fine. Add one tempo run per week from December."
+  },
+  {
+    "id": "n16",
+    "title": "Dentist",
+    "path": "Health",
+    "updatedAt": "2026-12-02",
+    "markdown": "# Dentist\n\nAppointment January 9 at 3 pm with Dr. Okafor. Routine cleaning, and ask about the\nsensitive tooth on the lower left."
+  },
+  {
+    "id": "n17",
+    "title": "ML course, week 3",
+    "path": "Study",
+    "updatedAt": "2026-09-12",
+    "markdown": "# ML course, week 3\n\n- Gradient descent: step against the gradient; the learning rate controls step size\n- Too high a learning rate diverges, too low is slow\n- Overfitting: the model memorizes training data. Fixes: more data, regularization, early stopping\n- L2 regularization penalizes large weights"
+  },
+  {
+    "id": "n18",
+    "title": "ML course, week 4",
+    "path": "Study",
+    "updatedAt": "2026-09-19",
+    "markdown": "# ML course, week 4\n\n- Embeddings turn text into vectors so that similar meanings end up close together\n- Cosine similarity compares the angle between two vectors, ignoring their length\n- Attention lets each token weigh every other token when building its representation\n- Transformers stack attention layers with feed-forward layers"
+  },
+  {
+    "id": "n19",
+    "title": "Atomic Habits highlights",
+    "path": "Study",
+    "updatedAt": "2026-07-01",
+    "markdown": "# Atomic Habits highlights\n\n- Make it obvious, attractive, easy, satisfying\n- Habit stacking: after [current habit], I will [new habit]\n- Identity beats goals: become the kind of person who does the thing\n- Two-minute rule: shrink a habit until it takes two minutes"
+  },
+  {
+    "id": "n20",
+    "title": "Journal, Nov 2",
+    "path": "Journal",
+    "updatedAt": "2026-11-02",
+    "markdown": "# Nov 2\n\nRough day. Argued with the landlord on the phone about the security deposit from my old\nflat. He claims the carpet needs replacing; I have photos from move-out showing it was\nfine. Plan: send a written email tonight with the photos attached and ask for an itemized list."
+  },
+  {
+    "id": "n21",
+    "title": "Journal, Nov 9",
+    "path": "Journal",
+    "updatedAt": "2026-11-09",
+    "markdown": "# Nov 9\n\nStarted going for a walk before work this week. Twenty minutes, no phone. I am sleeping\nbetter and the afternoon slump is much smaller. Mood is clearly better than last month."
+  },
+  {
+    "id": "n22",
+    "title": "Monthly budget",
+    "path": "Finance",
+    "updatedAt": "2026-10-01",
+    "markdown": "# Monthly budget\n\n| Item      | Amount |\n|-----------|--------|\n| Rent      | 1400   |\n| Groceries | 400    |\n| Transit   | 90     |\n| Phone     | 35     |\n\nSavings target: 500 per month. Emergency fund goal: six months of expenses."
+  },
+  {
+    "id": "n23",
+    "title": "Home network",
+    "path": "Misc",
+    "updatedAt": "2025-09-09",
+    "markdown": "# Home network\n\nRouter admin page: 192.168.1.1. Change the default admin password after a factory reset.\nGuest wifi is on a separate VLAN. The printer has a fixed address ending in .50."
+  },
+  {
+    "id": "n24",
+    "title": "Gift ideas",
+    "path": "Misc",
+    "updatedAt": "2026-12-05",
+    "markdown": "# Gift ideas\n\n- Mom: ceramic mug set (she liked the blue ones)\n- Sam: wool hiking socks\n- Priya: a good notebook and a fountain pen\n- Dad: nothing, he says. Maybe a book on sailing."
+  },
+  {
+    "id": "n25",
+    "title": "Plumber",
+    "path": "Misc",
+    "updatedAt": "2026-12-10",
+    "markdown": "Call plumber about the kitchen tap."
+  },
+  {
+    "id": "n26",
+    "title": "Team retro, March 26",
+    "path": "Work",
+    "updatedAt": "2026-03-26",
+    "markdown": "# Team retro, March 26\n\nWhat went well: shipping the import tool, fewer support tickets.\nWhat did not: several people felt the launch plan was settled too quickly, with little\ntime to raise concerns about the discount. We agreed to hold a short review two weeks\nafter launch. Action: Luis to collect feedback."
+  }
+]
