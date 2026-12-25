@@ -10,13 +10,137 @@ const notes = notesJson as Note[];
 const queries = queriesJson as unknown as Query[];
 const fixtureHost = makeFixtureHost(notes);
 
+// A conventional English stopword list. It is NOT tuned to the fixture
+// queries: tuning it until the baseline looks good would make the baseline
+// unfairly strong and the comparison with vector search meaningless.
+const STOPWORDS = [
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "but",
+  "if",
+  "then",
+  "than",
+  "so",
+  "of",
+  "to",
+  "in",
+  "on",
+  "at",
+  "for",
+  "with",
+  "about",
+  "from",
+  "by",
+  "as",
+  "into",
+  "out",
+  "up",
+  "down",
+  "over",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "am",
+  "do",
+  "does",
+  "did",
+  "doing",
+  "have",
+  "has",
+  "had",
+  "will",
+  "would",
+  "can",
+  "could",
+  "should",
+  "shall",
+  "may",
+  "might",
+  "i",
+  "me",
+  "my",
+  "we",
+  "our",
+  "you",
+  "your",
+  "he",
+  "she",
+  "it",
+  "its",
+  "they",
+  "them",
+  "their",
+  "this",
+  "that",
+  "these",
+  "those",
+  "what",
+  "what's",
+  "which",
+  "who",
+  "whom",
+  "when",
+  "where",
+  "why",
+  "how",
+  "there",
+  "here",
+  "some",
+  "any",
+  "each",
+  "much",
+  "many",
+  "not",
+  "no",
+  "just",
+  "also",
+  "very",
+  "still",
+];
+
+// Punctuation that wraps a word ("pricing?", "(note)"), as opposed to
+// punctuation inside one ("192.168.1.1", "$6", "what's"), which must survive.
+const EDGE_PUNCTUATION =
+  /^[("'`[{<\u201C\u2018]+|[)"'`\]}>.,;:!?\u201D\u2019]+$/gu;
+
+// Lowercase-insensitive stopword removal plus edge-punctuation trimming,
+// done token by token so nothing inside a token is damaged.
+function cleanText(text: string, wordsToRemove: string[] = []): string {
+  const remove = new Set(wordsToRemove.map((w) => w.toLowerCase()));
+  return text
+    .split(/\s+/)
+    .map((token) => token.replace(EDGE_PUNCTUATION, ""))
+    .filter((token) => token !== "" && !remove.has(token.toLowerCase()))
+    .join(" ");
+}
+
+function makeKeywordRetriever(prepare: (query: string) => string): Retriever {
+  return async (query, k) => {
+    const result = await searchNotes(fixtureHost, prepare(query));
+    return result.hits.slice(0, k).map((hit) => hit.id);
+  };
+}
+
 const fakeRetriever: Retriever = async () => ["n01", "n02", "n03"];
-const keywordRetriever: Retriever = async (query, k) => {
-  const result = await searchNotes(fixtureHost, query);
-  return result.hits.slice(0, k).map((hit) => hit.id);
-};
 
 const K = 3;
 const fake = await evalRetrieval(fakeRetriever, notes, queries, K);
-const keyword = await evalRetrieval(keywordRetriever, notes, queries, K);
-console.table({ fake, keyword });
+const keywordRawRetriever = makeKeywordRetriever((q) => q);
+const keywordCleanRetriever = makeKeywordRetriever((q) =>
+  cleanText(q, STOPWORDS),
+);
+const keywordRaw = await evalRetrieval(keywordRawRetriever, notes, queries, K);
+const keywordClean = await evalRetrieval(
+  keywordCleanRetriever,
+  notes,
+  queries,
+  K,
+);
+
+console.table({ fake, keywordRaw, keywordClean });
