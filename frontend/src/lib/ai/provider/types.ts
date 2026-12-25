@@ -70,4 +70,9 @@ export interface LlmProvider {
   listModels(signal?: AbortSignal): Promise<ModelSummary[]>;
   showModel(name: string, signal?: AbortSignal): Promise<ModelInfo>;
   chat(request: ChatRequest): AsyncIterable<ChatChunk>;
+  embed(
+    model: string,
+    texts: string[],
+    signal?: AbortSignal,
+  ): Promise<number[][]>;
 }

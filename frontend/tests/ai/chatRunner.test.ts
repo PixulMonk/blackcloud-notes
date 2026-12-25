@@ -36,6 +36,9 @@ function controlledProvider() {
     async showModel() {
       return { capabilities: [] };
     },
+    async embed() {
+      return [];
+    },
     async *chat(req) {
       calls.push(req);
       while (true) {
@@ -142,6 +145,9 @@ describe("sendChatMessage", () => {
       },
       async showModel() {
         return { capabilities: [] };
+      },
+      async embed() {
+        return [];
       },
       async *chat() {
         yield say("complete answer");

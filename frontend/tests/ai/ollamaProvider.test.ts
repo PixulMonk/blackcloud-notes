@@ -340,4 +340,42 @@ describe("createOllamaProvider", () => {
       expect(info).toEqual({ capabilities: [], contextLength: undefined });
     });
   });
+
+  describe("embed", () => {
+    it("sends the texts and returns one vector per text, in order", async () => {
+      const fetchMock = mockFetch(() =>
+        jsonResponse({
+          embeddings: [
+            [0.1, 0.2],
+            [0.3, 0.4],
+          ],
+        }),
+      );
+
+      const vectors = await createOllamaProvider(ENDPOINT).embed(
+        "nomic-embed-text",
+        ["first", "second"],
+      );
+
+      expect(vectors).toEqual([
+        [0.1, 0.2],
+        [0.3, 0.4],
+      ]);
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("http://localhost:11434/api/embed");
+      expect(init?.credentials).toBe("omit");
+      expect(JSON.parse(String(init?.body))).toEqual({
+        model: "nomic-embed-text",
+        input: ["first", "second"],
+      });
+    });
+
+    it("rejects a response with the wrong number of vectors", async () => {
+      mockFetch(() => jsonResponse({ embeddings: [[0.1, 0.2]] }));
+      await expect(
+        createOllamaProvider(ENDPOINT).embed("m", ["a", "b"]),
+      ).rejects.toMatchObject({ code: "bad_response" });
+    });
+  });
 });

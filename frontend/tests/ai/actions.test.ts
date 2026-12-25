@@ -25,6 +25,9 @@ function fakeProvider(
     async showModel() {
       return { capabilities: [] };
     },
+    async embed() {
+      return [];
+    },
     async *chat(req): AsyncGenerator<ChatChunk> {
       calls.push(req);
       const text = typeof reply === "string" ? reply : reply(calls.length, req);

@@ -227,6 +227,9 @@ export function scriptedProvider(
     async showModel() {
       return { capabilities: ["tools"] };
     },
+    async embed() {
+      return [];
+    },
     async *chat(req): AsyncGenerator<ChatChunk> {
       requests.push({ ...req, messages: [...req.messages] });
       if (req.signal?.aborted) throw new DOMException("x", "AbortError");

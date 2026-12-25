@@ -25,6 +25,8 @@ const PROBE_TIMEOUT_MS = 5_000;
 // the user cancels with the abort signal.
 const CHAT_CONNECT_TIMEOUT_MS = 120_000;
 
+const EMBED_TIMEOUT_MS = 120_000;
+
 // Oldest Ollama we've tested against (capabilities in /api/show, `think`).
 const MIN_TESTED_VERSION: [number, number] = [0, 9];
 
@@ -268,6 +270,32 @@ export function createOllamaProvider(endpoint: string): LlmProvider {
         // Releases the connection if the consumer stops early or cancels.
         reader.cancel().catch(() => undefined);
       }
+    },
+
+    async embed(model, texts, signal) {
+      if (texts.length === 0) return [];
+
+      const data = await requestJson(
+        base,
+        "/api/embed",
+        { method: "POST", body: { model, input: texts } },
+        signal,
+        EMBED_TIMEOUT_MS,
+      );
+
+      const embeddings = isRecord(data) ? data.embeddings : null;
+
+      if (
+        !Array.isArray(embeddings) ||
+        embeddings.length !== texts.length ||
+        !embeddings.every(
+          (vector) =>
+            Array.isArray(vector) && vector.every((n) => typeof n === "number"),
+        )
+      ) {
+        throw new LlmError("bad_response");
+      }
+      return embeddings as number[][];
     },
   };
 }
