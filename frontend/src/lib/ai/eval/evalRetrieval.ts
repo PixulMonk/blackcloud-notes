@@ -1,4 +1,5 @@
-import type { EvalResult, Note, Query, Retriever } from "./types";
+import type { EvalResult, Note, Query } from "./types";
+import type { Retriever } from "../rag/types";
 import { mrr, ndcg, recallAtk, keywordCoverage } from "./metrics";
 
 export async function evalRetrieval(

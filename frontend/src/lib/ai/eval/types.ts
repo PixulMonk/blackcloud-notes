@@ -22,8 +22,6 @@ export interface Query {
   answerable: boolean;
 }
 
-export type Retriever = (query: string, k: number) => Promise<string[]>;
-
 export type EvalResult = {
   mrr: number;
   ndcg: number;

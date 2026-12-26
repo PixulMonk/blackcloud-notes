@@ -1,5 +1,6 @@
 import { evalRetrieval } from "@/lib/ai/eval/evalRetrieval";
-import type { Note, Query, Retriever } from "@/lib/ai/eval/types";
+import type { Note, Query } from "@/lib/ai/eval/types";
+import type { Retriever } from "@/lib/ai/rag/types";
 
 const notes: Note[] = [
   { id: "n1", title: "One", path: "", updatedAt: "2026-01-01", markdown: "alpha text" },

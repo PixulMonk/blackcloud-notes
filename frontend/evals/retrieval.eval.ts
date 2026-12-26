@@ -1,10 +1,13 @@
 import notesJson from "./fixtures/notes.json";
 import queriesJson from "./fixtures/queries.json";
 
-import type { Note, Query, Retriever } from "../src/lib/ai/eval/types";
+import type { Note, Query } from "../src/lib/ai/eval/types";
+import type { Retriever } from "../src/lib/ai/rag/types";
 import { evalRetrieval } from "../src/lib/ai/eval/evalRetrieval";
 import { makeFixtureHost } from "./fixtureHost";
 import { searchNotes } from "../src/lib/ai/tools/noteAccess";
+import { makeVectorRetriever } from "../src/lib/ai/rag/vectorRetriever";
+import { createOllamaProvider } from "../src/lib/ai/provider/ollama";
 
 const notes = notesJson as Note[];
 const queries = queriesJson as unknown as Query[];
@@ -143,4 +146,11 @@ const keywordClean = await evalRetrieval(
   K,
 );
 
-console.table({ fake, keywordRaw, keywordClean });
+const provider = createOllamaProvider("http://localhost:11434");
+const vector = await evalRetrieval(
+  await makeVectorRetriever(notes, provider, "nomic-embed-text"),
+  notes,
+  queries,
+  K,
+);
+console.table({ keywordRaw, keywordClean, vector });
