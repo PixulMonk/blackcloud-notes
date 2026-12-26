@@ -180,5 +180,502 @@
     "path": "Work",
     "updatedAt": "2026-03-26",
     "markdown": "# Team retro, March 26\n\nWhat went well: shipping the import tool, fewer support tickets.\nWhat did not: several people felt the launch plan was settled too quickly, with little\ntime to raise concerns about the discount. We agreed to hold a short review two weeks\nafter launch. Action: Luis to collect feedback."
+  },
+  {
+    "id": "n27",
+    "title": "Competitor pricing research",
+    "path": "Work",
+    "updatedAt": "2026-02-10",
+    "markdown": "# Competitor pricing research\n\nAcme Docs charges $8 per month for individuals and $12 per seat for teams.\nPaperly is free up to 3 users, then $5 per seat.\nNeither has an annual plan."
+  },
+  {
+    "id": "n28",
+    "title": "1:1 with Dana, Mar 5",
+    "path": "Work / 1:1s",
+    "updatedAt": "2026-03-05",
+    "markdown": "# 1:1 with Dana, Mar 5\n\n- Dana wants a draft of the onboarding revamp by the end of the month\n- Talked about the team's workload, okay for now\n- Next: I will write up options for the welcome checklist"
+  },
+  {
+    "id": "n29",
+    "title": "1:1 with Dana, Mar 19",
+    "path": "Work / 1:1s",
+    "updatedAt": "2026-03-19",
+    "markdown": "# 1:1 with Dana, Mar 19\n\n- Dana asked me to prepare three slides for the board update on the 28th: usage growth, the roadmap, and hiring\n- Talked about the team's workload, okay for now\n- Next: send Dana the slide outline by Friday"
+  },
+  {
+    "id": "n30",
+    "title": "1:1 with Dana, Apr 2",
+    "path": "Work / 1:1s",
+    "updatedAt": "2026-04-02",
+    "markdown": "# 1:1 with Dana, Apr 2\n\n- Feedback on the API docs: the examples need real responses, not placeholders\n- Talked about the team's workload, okay for now\n- Next: rewrite the API docs examples"
+  },
+  {
+    "id": "n31",
+    "title": "1:1 with Dana, Apr 16",
+    "path": "Work / 1:1s",
+    "updatedAt": "2026-04-16",
+    "markdown": "# 1:1 with Dana, Apr 16\n\n- Discussed the promotion timeline for next cycle\n- Talked about the team's workload, okay for now\n- Next: collect examples of cross-team work"
+  },
+  {
+    "id": "n32",
+    "title": "Sprint 14 planning",
+    "path": "Work / Sprints",
+    "updatedAt": "2026-04-20",
+    "markdown": "# Sprint 14 planning\n\nGoal: finish the folder sharing permissions.\n- Permissions model review\n- Share dialog UI\n- Capacity: 4 people, one on leave Thursday"
+  },
+  {
+    "id": "n33",
+    "title": "Sprint 15 planning",
+    "path": "Work / Sprints",
+    "updatedAt": "2026-05-04",
+    "markdown": "# Sprint 15 planning\n\nGoal: ship the Markdown import fix.\n- Handle nested lists and tables\n- Add a progress indicator\n- Capacity: 4 people, no leave planned"
+  },
+  {
+    "id": "n34",
+    "title": "Sprint 16 planning",
+    "path": "Work / Sprints",
+    "updatedAt": "2026-05-18",
+    "markdown": "# Sprint 16 planning\n\nGoal: performance work on the sidebar tree.\n- Virtualize long folder lists\n- Measure rendering time before and after\n- Capacity: 3 people, one at a conference"
+  },
+  {
+    "id": "n35",
+    "title": "Q2 OKRs",
+    "path": "Work",
+    "updatedAt": "2026-04-01",
+    "markdown": "# Q2 OKRs\n\n**Objective 1:** make notes available without a connection\n- KR1: offline mode beta by June 15\n- KR2: 90% of edits sync without conflicts\n\n**Objective 2:** grow the team\n- KR1: hire a second designer"
+  },
+  {
+    "id": "n36",
+    "title": "Postmortem: login outage, Feb 11",
+    "path": "Work / Incidents",
+    "updatedAt": "2026-02-13",
+    "markdown": "# Postmortem: login outage, Feb 11\n\nUsers could not log in for about 40 minutes.\n\n**Cause:** the TLS certificate on the auth service expired and the renewal job had been failing silently.\n\n**Fix:** renewed the certificate by hand.\n\n**Follow-ups:** alert 14 days before expiry; make the renewal job report failures."
+  },
+  {
+    "id": "n37",
+    "title": "Customer feedback themes, January",
+    "path": "Work / Feedback",
+    "updatedAt": "2026-01-31",
+    "markdown": "# Customer feedback themes, January\n\n1. Dark mode contrast is too low\n2. Want folders to be collapsible with a shortcut\n3. Confusion about how the encryption works"
+  },
+  {
+    "id": "n38",
+    "title": "Customer feedback themes, February",
+    "path": "Work / Feedback",
+    "updatedAt": "2026-02-28",
+    "markdown": "# Customer feedback themes, February\n\n1. Search is slow once a vault has a few thousand notes\n2. Dark mode contrast is better, thanks\n3. Want to pin favourite notes"
+  },
+  {
+    "id": "n39",
+    "title": "Designer interview scorecard",
+    "path": "Work / Hiring",
+    "updatedAt": "2026-04-25",
+    "markdown": "# Designer interview scorecard\n\nRate 1-5: portfolio quality, systems thinking, communication, collaboration.\nRed flags: no examples of working with engineers."
+  },
+  {
+    "id": "n40",
+    "title": "CI pipeline notes",
+    "path": "Dev",
+    "updatedAt": "2026-03-14",
+    "markdown": "# CI pipeline notes\n\nThe test job takes about 4 minutes. Caching node_modules cut install time from 90 seconds to 15.\nThe e2e job only runs on the main branch."
+  },
+  {
+    "id": "n41",
+    "title": "Release security checklist",
+    "path": "Work",
+    "updatedAt": "2026-05-30",
+    "markdown": "# Release security checklist\n\n- [ ] Dependencies audited\n- [ ] Secrets scanned\n- [ ] Rate limits verified on auth routes\n- [ ] Changelog reviewed"
+  },
+  {
+    "id": "n42",
+    "title": "Debugging a slow SQL query",
+    "path": "Dev",
+    "updatedAt": "2026-04-22",
+    "markdown": "# Debugging a slow SQL query\n\nThe notes listing took 2 seconds for heavy users.\nEXPLAIN showed a full table scan: there was no index on user_id plus updated_at.\nFix: a composite index. The query now takes 30 ms."
+  },
+  {
+    "id": "n43",
+    "title": "Docker cheatsheet",
+    "path": "Dev",
+    "updatedAt": "2026-01-18",
+    "markdown": "# Docker cheatsheet\n\n```bash\ndocker ps -a            # all containers\ndocker logs -f NAME     # follow logs\ndocker system prune     # reclaim disk space\n```"
+  },
+  {
+    "id": "n44",
+    "title": "SQL window functions cheatsheet",
+    "path": "Dev",
+    "updatedAt": "2026-02-02",
+    "markdown": "# SQL window functions\n\n- ROW_NUMBER() OVER (PARTITION BY team ORDER BY score DESC)\n- LAG(value) to compare with the previous row\n- SUM(x) OVER (ORDER BY date) for running totals"
+  },
+  {
+    "id": "n45",
+    "title": "Vim cheatsheet",
+    "path": "Dev",
+    "updatedAt": "2025-12-02",
+    "markdown": "# Vim cheatsheet\n\nci\" change inside quotes, dap delete a paragraph, :%s/old/new/g replace everywhere, Ctrl-v for block selection."
+  },
+  {
+    "id": "n46",
+    "title": "TypeScript generics notes",
+    "path": "Dev",
+    "updatedAt": "2026-03-03",
+    "markdown": "# TypeScript generics\n\nUse `<T extends { id: string }>` to constrain a parameter while keeping the full type of the argument. Prefer inference over explicit type arguments."
+  },
+  {
+    "id": "n47",
+    "title": "CSS grid vs flexbox",
+    "path": "Dev",
+    "updatedAt": "2025-11-11",
+    "markdown": "# CSS grid vs flexbox\n\nFlexbox for one dimension (rows or columns), grid for two. Use `gap` instead of margins between items."
+  },
+  {
+    "id": "n48",
+    "title": "Regex cheatsheet",
+    "path": "Dev",
+    "updatedAt": "2025-10-01",
+    "markdown": "# Regex cheatsheet\n\n\\d digit, \\w word character, (?<name>...) named group, (?=...) lookahead. Greedy quantifiers: add ? to make them lazy."
+  },
+  {
+    "id": "n49",
+    "title": "Linux networking commands",
+    "path": "Dev",
+    "updatedAt": "2026-01-25",
+    "markdown": "# Linux networking commands\n\n`ss -tulpn` lists listening ports with the owning process.\n`dig +short example.com` for DNS, `curl -I` for headers only."
+  },
+  {
+    "id": "n50",
+    "title": "Code review checklist",
+    "path": "Dev",
+    "updatedAt": "2026-02-20",
+    "markdown": "# Code review checklist\n\n- Does it have tests?\n- Are errors handled, not swallowed?\n- Is the naming clear?\n- Any security impact on auth or encryption code?"
+  },
+  {
+    "id": "n51",
+    "title": "Caching notes",
+    "path": "Dev",
+    "updatedAt": "2026-03-28",
+    "markdown": "# Caching notes\n\nSession data is cached with a TTL of 300 seconds. Invalidate on logout. Never cache anything that is encrypted per user in a shared layer."
+  },
+  {
+    "id": "n52",
+    "title": "Pad thai",
+    "path": "Recipes",
+    "updatedAt": "2026-02-08",
+    "markdown": "# Pad thai\n\nRice noodles, tamarind paste, fish sauce, palm sugar, egg, tofu, bean sprouts, peanuts, lime. Cook the noodles until just soft; the wok must be very hot."
+  },
+  {
+    "id": "n53",
+    "title": "Lentil soup",
+    "path": "Recipes",
+    "updatedAt": "2025-11-30",
+    "markdown": "# Lentil soup\n\nOnion, carrot, celery, garlic, red lentils, cumin, a lemon at the end. Simmer 25 minutes."
+  },
+  {
+    "id": "n54",
+    "title": "Roast chicken",
+    "path": "Recipes",
+    "updatedAt": "2026-01-04",
+    "markdown": "# Roast chicken\n\nSalt it the night before. Roast at 200 C for 1 hour 20 minutes, rest for 15 minutes before carving."
+  },
+  {
+    "id": "n55",
+    "title": "Fried rice tips",
+    "path": "Recipes",
+    "updatedAt": "2025-12-20",
+    "markdown": "# Fried rice tips\n\nUse day-old rice. High heat, small batches. Add soy sauce at the edge of the pan so it sizzles."
+  },
+  {
+    "id": "n56",
+    "title": "Chocolate chip cookies",
+    "path": "Recipes",
+    "updatedAt": "2026-12-14",
+    "markdown": "# Chocolate chip cookies\n\n180 C for 11 minutes. Chill the dough overnight for a chewier cookie. Flaky salt on top."
+  },
+  {
+    "id": "n57",
+    "title": "Coffee brewing ratios",
+    "path": "Recipes",
+    "updatedAt": "2026-05-02",
+    "markdown": "# Coffee brewing ratios\n\nPour over: 1 part coffee to 16 parts water, 94 C, 3 minutes. Espresso: 1 to 2 in 28 seconds."
+  },
+  {
+    "id": "n58",
+    "title": "Meal prep plan",
+    "path": "Recipes",
+    "updatedAt": "2026-09-06",
+    "markdown": "# Meal prep plan\n\nSunday: cook a big batch of grains, roast vegetables, make one sauce. Portion into five boxes."
+  },
+  {
+    "id": "n59",
+    "title": "Weekend camping packing list",
+    "path": "Travel",
+    "updatedAt": "2026-07-08",
+    "markdown": "# Weekend camping packing list\n\nTent, sleeping bag, stove and gas, headlamp, water filter, first aid kit, layers for the cold night."
+  },
+  {
+    "id": "n60",
+    "title": "Italy trip ideas",
+    "path": "Travel",
+    "updatedAt": "2026-08-01",
+    "markdown": "# Italy trip ideas\n\nRome 3 nights, Florence 2, a train to Bologna for food. Probably spring next year."
+  },
+  {
+    "id": "n61",
+    "title": "Eye doctor appointment",
+    "path": "Health",
+    "updatedAt": "2026-02-15",
+    "markdown": "# Eye doctor appointment\n\nMarch 3 at 10 am with Dr. Lim. New glasses prescription needed."
+  },
+  {
+    "id": "n62",
+    "title": "Car service",
+    "path": "Home",
+    "updatedAt": "2026-06-12",
+    "markdown": "# Car service\n\nOil change due at 62,000 km. Tyres rotated in May."
+  },
+  {
+    "id": "n63",
+    "title": "Cat vet visit",
+    "path": "Home",
+    "updatedAt": "2026-05-20",
+    "markdown": "# Cat vet visit\n\nBooster vaccination due August 15. Weight is 4.6 kg, a healthy size."
+  },
+  {
+    "id": "n64",
+    "title": "Cycling log",
+    "path": "Health",
+    "updatedAt": "2026-08-22",
+    "markdown": "# Cycling log\n\n| Date | Distance |\n|------|----------|\n| Aug 3 | 25 km |\n| Aug 10 | 32 km |\n| Aug 17 | 41 km |"
+  },
+  {
+    "id": "n65",
+    "title": "Gym routine",
+    "path": "Health",
+    "updatedAt": "2026-09-14",
+    "markdown": "# Gym routine\n\nPush, pull, legs split. Squat working weight is 80 kg for 5 reps. Add 2.5 kg when all sets are clean."
+  },
+  {
+    "id": "n66",
+    "title": "Sam's 10k race",
+    "path": "Health",
+    "updatedAt": "2026-09-02",
+    "markdown": "# Sam's 10k race\n\nSam is aiming for 55 minutes in the autumn race. Cheer at the 7 km mark."
+  },
+  {
+    "id": "n67",
+    "title": "Houseplant care",
+    "path": "Home",
+    "updatedAt": "2026-04-11",
+    "markdown": "# Houseplant care\n\nMonstera: water every 10 days. Snake plant: every 3 weeks. Fiddle leaf fig dislikes being moved."
+  },
+  {
+    "id": "n68",
+    "title": "Home maintenance schedule",
+    "path": "Home",
+    "updatedAt": "2026-01-02",
+    "markdown": "# Home maintenance schedule\n\nChange the HVAC filter every 3 months. Test smoke alarms in spring. Descale the kettle monthly."
+  },
+  {
+    "id": "n69",
+    "title": "Printer setup",
+    "path": "Home",
+    "updatedAt": "2025-12-15",
+    "markdown": "# Printer setup\n\nThe printer has a fixed address of 10.0.0.50 and is added through CUPS. Print from the guest network is blocked."
+  },
+  {
+    "id": "n70",
+    "title": "NAS setup",
+    "path": "Home",
+    "updatedAt": "2026-03-09",
+    "markdown": "# NAS setup\n\nTwo disks in RAID1 at 10.0.0.20. Snapshots nightly. Do not rely on it as the only copy."
+  },
+  {
+    "id": "n71",
+    "title": "Index fund basics",
+    "path": "Finance",
+    "updatedAt": "2026-02-22",
+    "markdown": "# Index fund basics\n\nLow fees matter more than anything else over decades. Global equity funds, rebalance once a year, ignore the news."
+  },
+  {
+    "id": "n72",
+    "title": "Tax return checklist",
+    "path": "Finance",
+    "updatedAt": "2026-03-20",
+    "markdown": "# Tax return checklist\n\nDue April 30. Gather the receipts folder, donation letters, and the employer statement."
+  },
+  {
+    "id": "n73",
+    "title": "Subscriptions audit",
+    "path": "Finance",
+    "updatedAt": "2026-10-05",
+    "markdown": "# Subscriptions audit\n\n- Streaming: $12 per month\n- Music: $11 per month\n- Cloud storage: $3 per month\nCancel the one I haven't opened since June."
+  },
+  {
+    "id": "n74",
+    "title": "New apartment lease terms",
+    "path": "Finance",
+    "updatedAt": "2026-12-01",
+    "markdown": "# New apartment lease terms\n\nRent is 1500 per month, twelve months. The lease starts January 1. Pets are allowed with a small fee."
+  },
+  {
+    "id": "n75",
+    "title": "New landlord contact",
+    "path": "Finance",
+    "updatedAt": "2026-12-01",
+    "markdown": "# New landlord contact\n\nMs. Rivera, property manager. Emails answered within a day; phone only for emergencies."
+  },
+  {
+    "id": "n76",
+    "title": "Journal, Nov 16",
+    "path": "Journal",
+    "updatedAt": "2026-11-16",
+    "markdown": "# Nov 16\n\nWent to a concert with Priya. The opening act was better than the headliner."
+  },
+  {
+    "id": "n77",
+    "title": "Journal, Nov 23",
+    "path": "Journal",
+    "updatedAt": "2026-11-23",
+    "markdown": "# Nov 23\n\nDinner with Sam and a long conversation about moving cities. No decisions."
+  },
+  {
+    "id": "n78",
+    "title": "Journal, Nov 30",
+    "path": "Journal",
+    "updatedAt": "2026-11-30",
+    "markdown": "# Nov 30\n\nFinished the novel I started in September. The ending was abrupt but fitting."
+  },
+  {
+    "id": "n79",
+    "title": "Journal, Dec 7",
+    "path": "Journal",
+    "updatedAt": "2026-12-07",
+    "markdown": "# Dec 7\n\nSnowstorm cancelled the trip to the cabin. Played board games instead."
+  },
+  {
+    "id": "n80",
+    "title": "Journal, Dec 14",
+    "path": "Journal",
+    "updatedAt": "2026-12-14",
+    "markdown": "# Dec 14\n\nBaked cookies with Priya and watched an old film."
+  },
+  {
+    "id": "n81",
+    "title": "ML course, week 5",
+    "path": "Study",
+    "updatedAt": "2026-09-26",
+    "markdown": "# ML course, week 5\n\n- Neural networks: layers of weighted sums followed by nonlinearities\n- Backpropagation applies the chain rule to compute gradients\n- ReLU is the default activation"
+  },
+  {
+    "id": "n82",
+    "title": "ML course, week 6",
+    "path": "Study",
+    "updatedAt": "2026-10-03",
+    "markdown": "# ML course, week 6\n\n- Precision: of the items predicted positive, how many really were\n- Recall: of the real positives, how many were found\n- F1 is their harmonic mean\n- Always look at both, accuracy alone misleads on imbalanced data"
+  },
+  {
+    "id": "n83",
+    "title": "Spanish vocabulary: food",
+    "path": "Study",
+    "updatedAt": "2026-02-18",
+    "markdown": "# Spanish vocabulary: food\n\nla manzana apple, el queso cheese, la cuenta the bill, sin gluten gluten free."
+  },
+  {
+    "id": "n84",
+    "title": "Deep Work highlights",
+    "path": "Study",
+    "updatedAt": "2026-06-18",
+    "markdown": "# Deep Work highlights\n\n- Schedule blocks of uninterrupted focus\n- Embrace boredom; don't reach for the phone at every gap\n- Shut down at a fixed time each day"
+  },
+  {
+    "id": "n85",
+    "title": "The Pragmatic Programmer notes",
+    "path": "Study",
+    "updatedAt": "2026-05-09",
+    "markdown": "# The Pragmatic Programmer notes\n\nDRY, tracer bullets, rubber duck debugging, \"don't live with broken windows\"."
+  },
+  {
+    "id": "n86",
+    "title": "Thinking, Fast and Slow notes",
+    "path": "Study",
+    "updatedAt": "2025-12-28",
+    "markdown": "# Thinking, Fast and Slow\n\nSystem 1 is quick and intuitive, System 2 slow and deliberate. Anchoring and availability bias show up everywhere."
+  },
+  {
+    "id": "n87",
+    "title": "Movie watchlist",
+    "path": "Misc",
+    "updatedAt": "2026-11-02",
+    "markdown": "# Movie watchlist\n\nA quiet drama about a lighthouse keeper, the new space film, the documentary about bees."
+  },
+  {
+    "id": "n88",
+    "title": "Podcast recommendations",
+    "path": "Misc",
+    "updatedAt": "2026-03-05",
+    "markdown": "# Podcast recommendations\n\nOne about the history of everyday objects, one about software failures, and a weekly news roundup."
+  },
+  {
+    "id": "n89",
+    "title": "Quotes I like",
+    "path": "Misc",
+    "updatedAt": "2025-10-18",
+    "markdown": "# Quotes I like\n\n\"Perfect is the enemy of good.\" \"Make it work, make it right, make it fast.\""
+  },
+  {
+    "id": "n90",
+    "title": "Side project ideas",
+    "path": "Misc",
+    "updatedAt": "2026-07-01",
+    "markdown": "# Side project ideas\n\n- A habit tracker that works offline\n- A recipe scaler that converts between units\n- A tool to visualize my reading history"
+  },
+  {
+    "id": "n91",
+    "title": "Gift ideas for coworkers",
+    "path": "Misc",
+    "updatedAt": "2026-12-08",
+    "markdown": "# Gift ideas for coworkers\n\nLuis: a good coffee grinder. Dana: a plant for the desk. Team: a box of chocolates."
+  },
+  {
+    "id": "n92",
+    "title": "Birthdays",
+    "path": "Misc",
+    "updatedAt": "2026-01-01",
+    "markdown": "# Birthdays\n\nMom June 4, Sam September 12, Priya February 2, Dad November 23."
+  },
+  {
+    "id": "n93",
+    "title": "Weekly shopping list",
+    "path": "Misc",
+    "updatedAt": "2026-12-12",
+    "markdown": "# Weekly shopping list\n\nOats, eggs, spinach, yoghurt, tomatoes, olive oil, dish soap."
+  },
+  {
+    "id": "n94",
+    "title": "Project log, first half of 2026",
+    "path": "Work / Logs",
+    "updatedAt": "2026-06-30",
+    "markdown": "# Project log, first half of 2026\n\n## Jan 5\n\nRefactored the settings page so each section loads on its own.\nLong planning call, most of it about who owns the mobile work.\n\n## Jan 6\n\nSpent time on the build warnings. Down from forty to nine.\nRan the full test suite three times to chase one intermittent failure.\nPairing session with Luis on the folder tree drag and drop.\n\n## Jan 7\n\nPairing session with Luis on the folder tree drag and drop.\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\n\n## Jan 8\n\nRead through the accessibility audit and filed tickets for the contrast issues.\nCleaned up the type definitions for tree nodes.\nPrototyped keyboard shortcuts for moving notes between folders.\n\n## Jan 9\n\nRead through the accessibility audit and filed tickets for the contrast issues.\nHalf day: dentist and errands.\n\n## Jan 12\n\nUpdated dependencies and fixed the one breaking change in the editor package.\nSpent time on the build warnings. Down from forty to nine.\n\n## Jan 13\n\nFixed a layout glitch in the sidebar on narrow screens.\nUpdated dependencies and fixed the one breaking change in the editor package.\n\n## Jan 14\n\nRead through the accessibility audit and filed tickets for the contrast issues.\nFixed a typo in the welcome email template.\nTried a new approach to the tree rendering; it feels snappier.\n\n## Jan 15\n\nSynced with design about icon sizes in the toolbar.\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\nRead through the accessibility audit and filed tickets for the contrast issues.\n\n## Jan 16\n\nReviewed two pull requests and left comments on error handling.\nRefactored the settings page so each section loads on its own.\n\n## Jan 19\n\nLong planning call, most of it about who owns the mobile work.\nDocumented how the dev environment is set up for new people.\nQuiet day. Mostly emails and a long code review.\n\n## Jan 20\n\nSpent time on the build warnings. Down from forty to nine.\nWrote the first draft of the sharing permissions spec.\nAdded tests around the autosave debounce.\n\n## Jan 21\n\nWent through the backlog and closed about a dozen stale tickets.\nLooked into why the dev server restarts twice on every save.\nLong planning call, most of it about who owns the mobile work.\n\n## Jan 22\n\nAdded tests around the autosave debounce.\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\n\n## Jan 23\n\nReviewed two pull requests and left comments on error handling.\nImproved the empty state of the archive page.\nLooked into why the dev server restarts twice on every save.\n\n## Jan 26\n\nLong planning call, most of it about who owns the mobile work.\nSynced with design about icon sizes in the toolbar.\n\n## Jan 27\n\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\nPrototyped keyboard shortcuts for moving notes between folders.\n\n## Jan 28\n\nSpent time on the build warnings. Down from forty to nine.\nPrototyped keyboard shortcuts for moving notes between folders.\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\n\n## Jan 29\n\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\nInvestigated a report of the editor losing focus after pasting a table.\n\n## Jan 30\n\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\nImproved the empty state of the archive page.\n\n## Feb 2\n\nLong planning call, most of it about who owns the mobile work.\nRead through the accessibility audit and filed tickets for the contrast issues.\n\n## Feb 3\n\nFixed a layout glitch in the sidebar on narrow screens.\nSynced with design about icon sizes in the toolbar.\nWent through the backlog and closed about a dozen stale tickets.\n\n## Feb 4\n\nRan the full test suite three times to chase one intermittent failure.\nReviewed two pull requests and left comments on error handling.\n\n## Feb 5\n\nWrote the first draft of the sharing permissions spec.\nRead through the accessibility audit and filed tickets for the contrast issues.\n\n## Feb 6\n\nInvestigated slow startup on older laptops.\nInvestigated a report of the editor losing focus after pasting a table.\n\n## Feb 9\n\nWrote release notes for the minor version.\nAdded tests around the autosave debounce.\nUpdated dependencies and fixed the one breaking change in the editor package.\n\n## Feb 10\n\nCleaned up the type definitions for tree nodes.\nRefactored the settings page so each section loads on its own.\nPrototyped keyboard shortcuts for moving notes between folders.\n\n## Feb 11\n\nHalf day: dentist and errands.\nInvestigated a report of the editor losing focus after pasting a table.\nFixed a typo in the welcome email template.\n\n## Feb 12\n\nWent through the backlog and closed about a dozen stale tickets.\nPairing session with Luis on the folder tree drag and drop.\nQuiet day. Mostly emails and a long code review.\n\n## Feb 13\n\nSpent time on the build warnings. Down from forty to nine.\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\n\n## Feb 16\n\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\nReviewed two pull requests and left comments on error handling.\n\n## Feb 17\n\nWrote release notes for the minor version.\nFixed a typo in the welcome email template.\n\n## Feb 18\n\nFixed a typo in the welcome email template.\nLooked into why the dev server restarts twice on every save.\nFixed a typo in the welcome email template.\n\n## Feb 19\n\nLooked into why the dev server restarts twice on every save.\nWrote the first draft of the sharing permissions spec.\n\n## Feb 20\n\nRead through the accessibility audit and filed tickets for the contrast issues.\nWrote the first draft of the sharing permissions spec.\nCleaned up the type definitions for tree nodes.\n\n## Feb 23\n\nPrototyped keyboard shortcuts for moving notes between folders.\nLooked into why the dev server restarts twice on every save.\nInvestigated a report of the editor losing focus after pasting a table.\n\n## Feb 24\n\nLong planning call, most of it about who owns the mobile work.\nHalf day: dentist and errands.\nHalf day: dentist and errands.\n\n## Feb 25\n\nDiscussed the onboarding checklist with Dana, nothing decided yet.\nImproved the empty state of the archive page.\nQuiet day. Mostly emails and a long code review.\n\n## Feb 26\n\nLong planning call, most of it about who owns the mobile work.\nPairing session with Luis on the folder tree drag and drop.\nSpent time on the build warnings. Down from forty to nine.\n\n## Feb 27\n\nWent through the backlog and closed about a dozen stale tickets.\nFixed a layout glitch in the sidebar on narrow screens.\n\n## Mar 2\n\nRan the full test suite three times to chase one intermittent failure.\nUpdated dependencies and fixed the one breaking change in the editor package.\nSpent time on the build warnings. Down from forty to nine.\n\n## Mar 3\n\nTried a new approach to the tree rendering; it feels snappier.\nPairing session with Luis on the folder tree drag and drop.\nSynced with design about icon sizes in the toolbar.\n\n## Mar 4\n\nRefactored the settings page so each section loads on its own.\nLooked into why the dev server restarts twice on every save.\nLong planning call, most of it about who owns the mobile work.\n\n## Mar 5\n\nUpdated dependencies and fixed the one breaking change in the editor package.\nPrototyped keyboard shortcuts for moving notes between folders.\nWrote the first draft of the sharing permissions spec.\n\n## Mar 6\n\nDocumented how the dev environment is set up for new people.\nWrote release notes for the minor version.\nPairing session with Luis on the folder tree drag and drop.\n\n## Mar 9\n\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\nReviewed two pull requests and left comments on error handling.\nSynced with design about icon sizes in the toolbar.\n\n## Mar 10\n\nUpdated dependencies and fixed the one breaking change in the editor package.\nLooked into why the dev server restarts twice on every save.\n\n## Mar 11\n\nWent through the backlog and closed about a dozen stale tickets.\nWrote the first draft of the sharing permissions spec.\n\n## Mar 12\n\nCleaned up the type definitions for tree nodes.\nUpdated dependencies and fixed the one breaking change in the editor package.\nDiscussed the onboarding checklist with Dana, nothing decided yet.\n\n## Mar 13\n\nHalf day: dentist and errands.\nWrote the first draft of the sharing permissions spec.\nCleaned up the type definitions for tree nodes.\n\n## Mar 16\n\nSynced with design about icon sizes in the toolbar.\nSpent time on the build warnings. Down from forty to nine.\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\n\n## Mar 17\n\nRan the full test suite three times to chase one intermittent failure.\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\n\n## Mar 18\nThe naming vote for the sync service finished today. We went with Relay over Courier and Bridge. Renaming the repository and updating the docs this week.\n\n## Mar 19\n\nDiscussed the onboarding checklist with Dana, nothing decided yet.\nWrote release notes for the minor version.\nPrototyped keyboard shortcuts for moving notes between folders.\n\n## Mar 20\n\nQuiet day. Mostly emails and a long code review.\nFixed a typo in the welcome email template.\n\n## Mar 23\n\nImproved the empty state of the archive page.\nQuiet day. Mostly emails and a long code review.\n\n## Mar 24\n\nPrototyped keyboard shortcuts for moving notes between folders.\nInvestigated slow startup on older laptops.\n\n## Mar 25\n\nImproved the empty state of the archive page.\nFixed a typo in the welcome email template.\n\n## Mar 26\n\nReviewed two pull requests and left comments on error handling.\nDiscussed the onboarding checklist with Dana, nothing decided yet.\nSynced with design about icon sizes in the toolbar.\n\n## Mar 27\n\nInvestigated slow startup on older laptops.\nAdded tests around the autosave debounce.\n\n## Mar 30\n\nHalf day: dentist and errands.\nDiscussed the onboarding checklist with Dana, nothing decided yet.\n\n## Mar 31\n\nAdded tests around the autosave debounce.\nSpent time on the build warnings. Down from forty to nine.\n\n## Apr 1\n\nInvestigated a report of the editor losing focus after pasting a table.\nInvestigated a report of the editor losing focus after pasting a table.\nLong planning call, most of it about who owns the mobile work.\n\n## Apr 2\n\nReviewed two pull requests and left comments on error handling.\nWent through the backlog and closed about a dozen stale tickets.\n\n## Apr 3\n\nTried a new approach to the tree rendering; it feels snappier.\nPairing session with Luis on the folder tree drag and drop.\nInvestigated slow startup on older laptops.\n\n## Apr 6\n\nInvestigated slow startup on older laptops.\nSpent the morning on the flaky import test; it passes locally but fails on CI about one run in ten.\n\n## Apr 7\n\nSynced with design about icon sizes in the toolbar.\nLong planning call, most of it about who owns the mobile work.\nRead through the accessibility audit and filed tickets for the contrast issues.\n\n## Apr 8\n\nInvestigated a report of the editor losing focus after pasting a table.\nPrototyped keyboard shortcuts for moving notes between folders.\n\n## Apr 9\n\nHalf day: dentist and errands.\nSynced with design about icon sizes in the toolbar.\n\n## Apr 10\n\nInvestigated slow startup on older laptops.\nWent through the backlog and closed about a dozen stale tickets.\nDocumented how the dev environment is set up for new people.\n\n## Apr 13\n\nLooked into why the dev server restarts twice on every save.\nTried a new approach to the tree rendering; it feels snappier.\n\n## Apr 14\n\nWent through the backlog and closed about a dozen stale tickets.\nRan the full test suite three times to chase one intermittent failure.\n\n## Apr 15\n\nLong planning call, most of it about who owns the mobile work.\nTried a new approach to the tree rendering; it feels snappier.\nUpdated dependencies and fixed the one breaking change in the editor package.\n\n## Apr 16\n\nTried a new approach to the tree rendering; it feels snappier.\nLooked into why the dev server restarts twice on every save.\n\n## Apr 17\n\nDocumented how the dev environment is set up for new people.\nSynced with design about icon sizes in the toolbar.\n\n## Apr 20\n\nImproved the empty state of the archive page.\nInvestigated a report of the editor losing focus after pasting a table.\n\n## Apr 21\n\nWrote release notes for the minor version.\nWrote the first draft of the sharing permissions spec.\n\n## Apr 22\n\nRead through the accessibility audit and filed tickets for the contrast issues.\nInvestigated a report of the editor losing focus after pasting a table.\nRan the full test suite three times to chase one intermittent failure.\n\n## Apr 23\n\nDocumented how the dev environment is set up for new people.\nLooked into why the dev server restarts twice on every save.\n\n## Apr 24\n\nQuiet day. Mostly emails and a long code review.\nFixed a layout glitch in the sidebar on narrow screens.\n\n## Apr 27\n\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\nCleaned up the type definitions for tree nodes.\nLooked into why the dev server restarts twice on every save.\n\n## Apr 28\n\nImproved the empty state of the archive page.\nRan the full test suite three times to chase one intermittent failure.\nDiscussed the onboarding checklist with Dana, nothing decided yet.\n\n## Apr 29\n\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\nFixed a layout glitch in the sidebar on narrow screens.\nTriaged the support inbox. Mostly questions about bringing notes over from other apps.\n\n## Apr 30\n\nPairing session with Luis on the folder tree drag and drop.\nReviewed two pull requests and left comments on error handling.\nAdded tests around the autosave debounce.\n\n## May 1\n\nPairing session with Luis on the folder tree drag and drop.\nSynced with design about icon sizes in the toolbar.\n\n## May 4\n\nRan the full test suite three times to chase one intermittent failure.\nImproved the empty state of the archive page.\n\n## May 5\n\nImproved the empty state of the archive page.\nDocumented how the dev environment is set up for new people.\n\n## May 6\n\nHalf day: dentist and errands.\nLong planning call, most of it about who owns the mobile work.\nFixed a layout glitch in the sidebar on narrow screens.\n\n## May 7\n\nFixed a layout glitch in the sidebar on narrow screens.\nDiscussed the onboarding checklist with Dana, nothing decided yet.\n\n## May 8\n\nSpent time on the build warnings. Down from forty to nine.\nAdded tests around the autosave debounce.\nImproved the empty state of the archive page.\n"
+  },
+  {
+    "id": "n95",
+    "title": "Garden journal 2026",
+    "path": "Personal / Garden",
+    "updatedAt": "2026-10-12",
+    "markdown": "# Garden journal 2026\n\n## Mar 2\n\nRain all day, nothing to do outside.\nThe basil is bolting, pinched off the flowers.\nSlugs got two of the young cabbages overnight.\n\n## Mar 3\n\nHung netting over the strawberries because of the birds.\nDug over the new bed and added manure.\nThinned the carrots and replanted the gaps.\n\n## Mar 4\n\nRain all day, nothing to do outside.\nTied in the raspberry canes.\n\n## Mar 5\n\nPulled weeds along the fence and turned the compost.\nVery dry week, watering twice a day.\n\n## Mar 6\n\nRain all day, nothing to do outside.\nFixed the leaking hose connector.\n\n## Mar 9\n\nMulched around the squash with straw.\nSaw a hedgehog near the shed at dusk.\nDug over the new bed and added manure.\n\n## Mar 10\n\nHung netting over the strawberries because of the birds.\nMulched around the squash with straw.\n\n## Mar 11\n\nPulled weeds along the fence and turned the compost.\nPicked a big bowl of lettuce and gave half to the neighbours.\nCollected seeds from the sweet peas.\n\n## Mar 12\n\nCut back the mint before it takes over the whole bed.\nPicked a big bowl of lettuce and gave half to the neighbours.\nAphids on the beans again; sprayed with soapy water.\n\n## Mar 13\n\nPicked a big bowl of lettuce and gave half to the neighbours.\nPulled weeds along the fence and turned the compost.\nSowed another row of radishes between the onions.\n\n## Mar 16\n\nPulled weeds along the fence and turned the compost.\nCut back the mint before it takes over the whole bed.\nSaw a hedgehog near the shed at dusk.\n\n## Mar 17\n\nCool and cloudy, good day for transplanting.\nAphids on the beans again; sprayed with soapy water.\n\n## Mar 18\n\nAphids on the beans again; sprayed with soapy water.\nFixed the leaking hose connector.\nSlugs got two of the young cabbages overnight.\n\n## Mar 19\n\nPulled weeds along the fence and turned the compost.\nMulched around the squash with straw.\n\n## Mar 20\n\nSowed another row of radishes between the onions.\nSaw a hedgehog near the shed at dusk.\n\n## Mar 23\n\nWatered the beds in the evening after a hot day.\nFixed the leaking hose connector.\n\n## Mar 24\n\nTied in the raspberry canes.\nMulched around the squash with straw.\n\n## Mar 25\n\nWatered the beds in the evening after a hot day.\nSlugs got two of the young cabbages overnight.\nThinned the carrots and replanted the gaps.\n\n## Mar 26\n\nMulched around the squash with straw.\nSowed another row of radishes between the onions.\nSlugs got two of the young cabbages overnight.\n\n## Mar 27\n\nFixed the leaking hose connector.\nCool and cloudy, good day for transplanting.\nPulled weeds along the fence and turned the compost.\n\n## Mar 30\n\nMulched around the squash with straw.\nPicked a big bowl of lettuce and gave half to the neighbours.\nPicked a big bowl of lettuce and gave half to the neighbours.\n\n## Mar 31\n\nCool and cloudy, good day for transplanting.\nThinned the carrots and replanted the gaps.\nFixed the leaking hose connector.\n\n## Apr 1\n\nAphids on the beans again; sprayed with soapy water.\nAphids on the beans again; sprayed with soapy water.\nCut back the mint before it takes over the whole bed.\n\n## Apr 2\n\nWatered the beds in the evening after a hot day.\nTied in the raspberry canes.\nCut back the mint before it takes over the whole bed.\n\n## Apr 3\n\nCut back the mint before it takes over the whole bed.\nFixed the leaking hose connector.\nPulled weeds along the fence and turned the compost.\n\n## Apr 6\n\nAphids on the beans again; sprayed with soapy water.\nFixed the leaking hose connector.\n\n## Apr 7\n\nHung netting over the strawberries because of the birds.\nSowed another row of radishes between the onions.\nThe basil is bolting, pinched off the flowers.\n\n## Apr 8\n\nStaked the tall plants before the wind picked up.\nRain all day, nothing to do outside.\n\n## Apr 9\n\nCut back the mint before it takes over the whole bed.\nDug over the new bed and added manure.\nTied in the raspberry canes.\n\n## Apr 10\n\nSowed another row of radishes between the onions.\nHung netting over the strawberries because of the birds.\nWatered the beds in the evening after a hot day.\n\n## Apr 13\n\nMulched around the squash with straw.\nSaw a hedgehog near the shed at dusk.\n\n## Apr 14\n\nSaw a hedgehog near the shed at dusk.\nSlugs got two of the young cabbages overnight.\nPulled weeds along the fence and turned the compost.\n\n## Apr 15\n\nVery dry week, watering twice a day.\nTied in the raspberry canes.\nDug over the new bed and added manure.\n\n## Apr 16\n\nFixed the leaking hose connector.\nTied in the raspberry canes.\n\n## Apr 17\n\nMulched around the squash with straw.\nCut back the mint before it takes over the whole bed.\nCollected seeds from the sweet peas.\n\n## Apr 20\n\nHung netting over the strawberries because of the birds.\nCut back the mint before it takes over the whole bed.\n\n## Apr 21\n\nSaw a hedgehog near the shed at dusk.\nPicked a big bowl of lettuce and gave half to the neighbours.\n\n## Apr 22\n\nPulled weeds along the fence and turned the compost.\nFixed the leaking hose connector.\n\n## Apr 23\n\nFixed the leaking hose connector.\nVery dry week, watering twice a day.\n\n## Apr 24\n\nTied in the raspberry canes.\nCollected seeds from the sweet peas.\n\n## Apr 27\n\nSowed another row of radishes between the onions.\nPulled weeds along the fence and turned the compost.\nThe basil is bolting, pinched off the flowers.\n\n## Apr 28\n\nPicked a big bowl of lettuce and gave half to the neighbours.\nCool and cloudy, good day for transplanting.\n\n## Apr 29\n\nCollected seeds from the sweet peas.\nHung netting over the strawberries because of the birds.\nPulled weeds along the fence and turned the compost.\n\n## Apr 30\n\nCollected seeds from the sweet peas.\nRain all day, nothing to do outside.\n\n## May 1\n\nHung netting over the strawberries because of the birds.\nVery dry week, watering twice a day.\nSaw a hedgehog near the shed at dusk.\n\n## May 4\n\nAphids on the beans again; sprayed with soapy water.\nPulled weeds along the fence and turned the compost.\nMulched around the squash with straw.\n\n## May 5\n\nCool and cloudy, good day for transplanting.\nTied in the raspberry canes.\nVery dry week, watering twice a day.\n\n## May 6\n\nStaked the tall plants before the wind picked up.\nSowed another row of radishes between the onions.\nPulled weeds along the fence and turned the compost.\n\n## May 7\n\nCut back the mint before it takes over the whole bed.\nVery dry week, watering twice a day.\nThinned the carrots and replanted the gaps.\n\n## May 8\n\nCut back the mint before it takes over the whole bed.\nHung netting over the strawberries because of the birds.\n\n## May 11\n\nThe basil is bolting, pinched off the flowers.\nDug over the new bed and added manure.\n\n## May 12\n\nAphids on the beans again; sprayed with soapy water.\nStaked the tall plants before the wind picked up.\n\n## May 13\n\nPulled weeds along the fence and turned the compost.\nPulled weeds along the fence and turned the compost.\n\n## May 14\n\nPicked a big bowl of lettuce and gave half to the neighbours.\nPulled weeds along the fence and turned the compost.\nSlugs got two of the young cabbages overnight.\n\n## May 15\n\nMulched around the squash with straw.\nPulled weeds along the fence and turned the compost.\nRain all day, nothing to do outside.\n\n## May 18\n\nThinned the carrots and replanted the gaps.\nThe basil is bolting, pinched off the flowers.\nStaked the tall plants before the wind picked up.\n\n## May 19\n\nThinned the carrots and replanted the gaps.\nSowed another row of radishes between the onions.\n\n## May 20\n\nThe basil is bolting, pinched off the flowers.\nWatered the beds in the evening after a hot day.\n\n## May 21\n\nThinned the carrots and replanted the gaps.\nWatered the beds in the evening after a hot day.\n\n## May 22\n\nSaw a hedgehog near the shed at dusk.\nTied in the raspberry canes.\n\n## May 25\n\nTied in the raspberry canes.\nCool and cloudy, good day for transplanting.\n\n## May 26\n\nTied in the raspberry canes.\nTied in the raspberry canes.\n\n## May 27\n\nTied in the raspberry canes.\nFixed the leaking hose connector.\n\n## May 28\n\nMulched around the squash with straw.\nStaked the tall plants before the wind picked up.\nSowed another row of radishes between the onions.\n\n## May 29\n\nThinned the carrots and replanted the gaps.\nWatered the beds in the evening after a hot day.\nHung netting over the strawberries because of the birds.\n\n## Jun 1\n\nHung netting over the strawberries because of the birds.\nPulled weeds along the fence and turned the compost.\nPulled weeds along the fence and turned the compost.\n\n## Jun 2\n\nVery dry week, watering twice a day.\nDug over the new bed and added manure.\n\n## Jun 3\n\nCollected seeds from the sweet peas.\nFixed the leaking hose connector.\nCollected seeds from the sweet peas.\n\n## Jun 4\n\nWatered the beds in the evening after a hot day.\nStaked the tall plants before the wind picked up.\nRain all day, nothing to do outside.\n\n## Jun 5\n\nHung netting over the strawberries because of the birds.\nAphids on the beans again; sprayed with soapy water.\n\n## Jun 8\n\nCut back the mint before it takes over the whole bed.\nDug over the new bed and added manure.\nFixed the leaking hose connector.\n\n## Jun 9\n\nWatered the beds in the evening after a hot day.\nVery dry week, watering twice a day.\nPulled weeds along the fence and turned the compost.\n\n## Jun 10\n\nStaked the tall plants before the wind picked up.\nThe basil is bolting, pinched off the flowers.\nSaw a hedgehog near the shed at dusk.\n\n## Jun 11\n\nWatered the beds in the evening after a hot day.\nCool and cloudy, good day for transplanting.\nSlugs got two of the young cabbages overnight.\n\n## Jun 12\n\nPulled weeds along the fence and turned the compost.\nAphids on the beans again; sprayed with soapy water.\nDug over the new bed and added manure.\n\n## Jun 15\n\nSowed another row of radishes between the onions.\nThinned the carrots and replanted the gaps.\nThe basil is bolting, pinched off the flowers.\n\n## Jun 16\n\nSowed another row of radishes between the onions.\nRain all day, nothing to do outside.\nDug over the new bed and added manure.\n\n## Jun 17\n\nSaw a hedgehog near the shed at dusk.\nStaked the tall plants before the wind picked up.\nCollected seeds from the sweet peas.\n\n## Jun 18\n\nStaked the tall plants before the wind picked up.\nVery dry week, watering twice a day.\n\n## Jun 19\n\nFixed the leaking hose connector.\nFixed the leaking hose connector.\n\n## Jun 22\n\nThinned the carrots and replanted the gaps.\nTied in the raspberry canes.\nTied in the raspberry canes.\n\n## Jun 23\n\nSowed another row of radishes between the onions.\nThinned the carrots and replanted the gaps.\nWatered the beds in the evening after a hot day.\n\n## Jun 24\n\nPicked a big bowl of lettuce and gave half to the neighbours.\nAphids on the beans again; sprayed with soapy water.\n\n## Jun 25\n\nStaked the tall plants before the wind picked up.\nStaked the tall plants before the wind picked up.\n\n## Jun 26\n\nSaw a hedgehog near the shed at dusk.\nSlugs got two of the young cabbages overnight.\n\n## Jun 29\n\nMulched around the squash with straw.\nHung netting over the strawberries because of the birds.\nPicked a big bowl of lettuce and gave half to the neighbours.\n\n## Jun 30\n\nSowed another row of radishes between the onions.\nThinned the carrots and replanted the gaps.\nSowed another row of radishes between the onions.\n\n## Jul 1\n\nStaked the tall plants before the wind picked up.\nCollected seeds from the sweet peas.\nWatered the beds in the evening after a hot day.\n\n## Jul 2\n\nStaked the tall plants before the wind picked up.\nDug over the new bed and added manure.\n\n## Jul 3\n\nPicked a big bowl of lettuce and gave half to the neighbours.\nPicked a big bowl of lettuce and gave half to the neighbours.\nHung netting over the strawberries because of the birds.\n\n## Jul 6\n\nSlugs got two of the young cabbages overnight.\nSowed another row of radishes between the onions.\n\n## Jul 7\n\nRain all day, nothing to do outside.\nCut back the mint before it takes over the whole bed.\nSlugs got two of the young cabbages overnight.\n\n## Jul 8\n\nSowed another row of radishes between the onions.\nCut back the mint before it takes over the whole bed.\n\n## Jul 9\n\nFixed the leaking hose connector.\nHung netting over the strawberries because of the birds.\nThinned the carrots and replanted the gaps.\n\n## Jul 10\n\nVery dry week, watering twice a day.\nMulched around the squash with straw.\nRain all day, nothing to do outside.\n\n## Jul 13\n\nSlugs got two of the young cabbages overnight.\nWatered the beds in the evening after a hot day.\nSaw a hedgehog near the shed at dusk.\n\n## Jul 14\n\nPulled weeds along the fence and turned the compost.\nAphids on the beans again; sprayed with soapy water.\n\n## Jul 15\n\nDug over the new bed and added manure.\nTied in the raspberry canes.\n\n## Jul 16\n\nTied in the raspberry canes.\nSlugs got two of the young cabbages overnight.\n\n## Jul 17\n\nFixed the leaking hose connector.\nPulled weeds along the fence and turned the compost.\nWatered the beds in the evening after a hot day.\n\n## Jul 20\n\nHung netting over the strawberries because of the birds.\nPicked a big bowl of lettuce and gave half to the neighbours.\nCut back the mint before it takes over the whole bed.\n\n## Jul 21\n\nCollected seeds from the sweet peas.\nPulled weeds along the fence and turned the compost.\n\n## Jul 22\n\nMulched around the squash with straw.\nDug over the new bed and added manure.\n\n## Jul 23\n\nAphids on the beans again; sprayed with soapy water.\nCut back the mint before it takes over the whole bed.\nHung netting over the strawberries because of the birds.\n\n## Jul 24\n\nCut back the mint before it takes over the whole bed.\nFixed the leaking hose connector.\n\n## Jul 27\n\nSaw a hedgehog near the shed at dusk.\nVery dry week, watering twice a day.\n\n## Jul 28\n\nPicked a big bowl of lettuce and gave half to the neighbours.\nCut back the mint before it takes over the whole bed.\n\n## Jul 29\n\nSaw a hedgehog near the shed at dusk.\nStaked the tall plants before the wind picked up.\nHung netting over the strawberries because of the birds.\n\n## Jul 30\n\nDug over the new bed and added manure.\nAphids on the beans again; sprayed with soapy water.\nCut back the mint before it takes over the whole bed.\n\n## Jul 31\n\nCut back the mint before it takes over the whole bed.\nCollected seeds from the sweet peas.\nAphids on the beans again; sprayed with soapy water.\n\n## Aug 3\n\nRain all day, nothing to do outside.\nThinned the carrots and replanted the gaps.\n\n## Aug 4\n\nStaked the tall plants before the wind picked up.\nThinned the carrots and replanted the gaps.\n\n## Aug 5\n\nSaw a hedgehog near the shed at dusk.\nThe basil is bolting, pinched off the flowers.\n\n## Aug 6\n\nThinned the carrots and replanted the gaps.\nCollected seeds from the sweet peas.\nHung netting over the strawberries because of the birds.\n\n## Aug 7\n\nVery dry week, watering twice a day.\nThinned the carrots and replanted the gaps.\nThe basil is bolting, pinched off the flowers.\n\n## Aug 10\n\nWatered the beds in the evening after a hot day.\nCool and cloudy, good day for transplanting.\nDug over the new bed and added manure.\n\n## Aug 11\n\nMulched around the squash with straw.\nCollected seeds from the sweet peas.\n\n## Aug 12\n\nVery dry week, watering twice a day.\nSaw a hedgehog near the shed at dusk.\n\n## Aug 13\n\nCollected seeds from the sweet peas.\nAphids on the beans again; sprayed with soapy water.\nCool and cloudy, good day for transplanting.\n\n## Aug 14\n\nMulched around the squash with straw.\nTied in the raspberry canes.\nCool and cloudy, good day for transplanting.\n\n## Aug 17\n\nCut back the mint before it takes over the whole bed.\nTied in the raspberry canes.\nCollected seeds from the sweet peas.\n\n## Aug 18\n\nCool and cloudy, good day for transplanting.\nThinned the carrots and replanted the gaps.\n\n## Aug 19\n\nStaked the tall plants before the wind picked up.\nAphids on the beans again; sprayed with soapy water.\n\n## Aug 20\n\nVery dry week, watering twice a day.\nWatered the beds in the evening after a hot day.\nTied in the raspberry canes.\n\n## Aug 21\n\nSaw a hedgehog near the shed at dusk.\nCut back the mint before it takes over the whole bed.\n\n## Aug 24\n\nMulched around the squash with straw.\nRain all day, nothing to do outside.\n\n## Aug 25\n\nPulled weeds along the fence and turned the compost.\nWatered the beds in the evening after a hot day.\n\n## Aug 26\n\nSowed another row of radishes between the onions.\nHung netting over the strawberries because of the birds.\n\n## Aug 27\nSeason review. Sungold was the clear winner among the tomatoes: planted May 3, picking from July 20 until the first frost. Brandywine split in the rain and Roma was bland.\n\n## Aug 28\n\nSlugs got two of the young cabbages overnight.\nDug over the new bed and added manure.\nPulled weeds along the fence and turned the compost.\n\n## Aug 31\n\nWatered the beds in the evening after a hot day.\nRain all day, nothing to do outside.\n\n## Sep 1\n\nMulched around the squash with straw.\nSowed another row of radishes between the onions.\nTied in the raspberry canes.\n\n## Sep 2\n\nThe basil is bolting, pinched off the flowers.\nFixed the leaking hose connector.\n\n## Sep 3\n\nMulched around the squash with straw.\nDug over the new bed and added manure.\nRain all day, nothing to do outside.\n\n## Sep 4\n\nWatered the beds in the evening after a hot day.\nFixed the leaking hose connector.\nWatered the beds in the evening after a hot day.\n\n## Sep 7\n\nThe basil is bolting, pinched off the flowers.\nPulled weeds along the fence and turned the compost.\n\n## Sep 8\n\nTied in the raspberry canes.\nCut back the mint before it takes over the whole bed.\n\n## Sep 9\n\nCool and cloudy, good day for transplanting.\nFixed the leaking hose connector.\n\n## Sep 10\n\nSlugs got two of the young cabbages overnight.\nPulled weeds along the fence and turned the compost.\nFixed the leaking hose connector.\n\n## Sep 11\n\nRain all day, nothing to do outside.\nDug over the new bed and added manure.\nRain all day, nothing to do outside.\n\n## Sep 14\n\nHung netting over the strawberries because of the birds.\nCool and cloudy, good day for transplanting.\nSowed another row of radishes between the onions.\n\n## Sep 15\n\nAphids on the beans again; sprayed with soapy water.\nSaw a hedgehog near the shed at dusk.\nCut back the mint before it takes over the whole bed.\n\n## Sep 16\n\nDug over the new bed and added manure.\nSaw a hedgehog near the shed at dusk.\n\n## Sep 17\n\nThinned the carrots and replanted the gaps.\nVery dry week, watering twice a day.\n\n## Sep 18\n\nSaw a hedgehog near the shed at dusk.\nCollected seeds from the sweet peas.\nSlugs got two of the young cabbages overnight.\n\n## Sep 21\n\nSlugs got two of the young cabbages overnight.\nVery dry week, watering twice a day.\nVery dry week, watering twice a day.\n\n## Sep 22\n\nSaw a hedgehog near the shed at dusk.\nThinned the carrots and replanted the gaps.\nThe basil is bolting, pinched off the flowers.\n\n## Sep 23\n\nMulched around the squash with straw.\nStaked the tall plants before the wind picked up.\n\n## Sep 24\n\nTied in the raspberry canes.\nMulched around the squash with straw.\nCollected seeds from the sweet peas.\n\n## Sep 25\n\nDug over the new bed and added manure.\nWatered the beds in the evening after a hot day.\nHung netting over the strawberries because of the birds.\n"
+  },
+  {
+    "id": "n96",
+    "title": "Team meeting archive, autumn",
+    "path": "Work / Meetings",
+    "updatedAt": "2026-11-20",
+    "markdown": "# Team meeting archive, autumn\n\n## Sep 1\n\nDana shared feedback from two customer calls.\nNothing urgent, mostly status updates.\n\n## Sep 2\n\nReviewed the open bugs and assigned owners.\nAgreed to keep the weekly sync to thirty minutes.\nAgreed to keep the weekly sync to thirty minutes.\n\n## Sep 3\n\nAgreed to keep the weekly sync to thirty minutes.\nDiscussed how to handle support requests during the holidays.\n\n## Sep 4\n\nDecided to postpone the redesign of the settings page.\nShort discussion about the release checklist.\nDesign walked us through the new sidebar mockups.\n\n## Sep 7\n\nTalked through the plan for the next sprint.\nBrief talk about hiring a second designer.\n\n## Sep 8\n\nShort discussion about the release checklist.\nTalked through the plan for the next sprint.\nLuis raised concerns about the size of the pull request queue.\n\n## Sep 9\n\nTalked through the plan for the next sprint.\nNothing urgent, mostly status updates.\nLuis raised concerns about the size of the pull request queue.\n\n## Sep 10\n\nDesign walked us through the new sidebar mockups.\nReminder to book travel for the team offsite.\nShort discussion about the release checklist.\n\n## Sep 11\n\nReviewed the open bugs and assigned owners.\nReviewed the metrics dashboard; signups are steady.\nDiscussed how to handle support requests during the holidays.\n\n## Sep 14\n\nAgreed to keep the weekly sync to thirty minutes.\nAction: Luis to write up the notes on the import tool.\nDana shared feedback from two customer calls.\n\n## Sep 15\n\nAgreed to keep the weekly sync to thirty minutes.\nReviewed the open bugs and assigned owners.\n\n## Sep 16\n\nDesign walked us through the new sidebar mockups.\nShort discussion about the release checklist.\nDecided to postpone the redesign of the settings page.\n\n## Sep 17\n\nAgreed to keep the weekly sync to thirty minutes.\nNothing urgent, mostly status updates.\nDana shared feedback from two customer calls.\n\n## Sep 18\n\nDecided to postpone the redesign of the settings page.\nTalked through the plan for the next sprint.\nTalked through the plan for the next sprint.\n\n## Sep 21\n\nShort discussion about the release checklist.\nTalked through the plan for the next sprint.\n\n## Sep 22\n\nShort discussion about the release checklist.\nAction: update the contributing guide.\n\n## Sep 23\n\nAction: update the contributing guide.\nNothing urgent, mostly status updates.\n\n## Sep 24\n\nReviewed the metrics dashboard; signups are steady.\nReminder to book travel for the team offsite.\nDecided to postpone the redesign of the settings page.\n\n## Sep 25\n\nTalked through the plan for the next sprint.\nBrief talk about hiring a second designer.\nAgreed to keep the weekly sync to thirty minutes.\n\n## Sep 28\n\nLuis raised concerns about the size of the pull request queue.\nReminder to book travel for the team offsite.\nLuis raised concerns about the size of the pull request queue.\n\n## Sep 29\n\nShort discussion about the release checklist.\nDesign walked us through the new sidebar mockups.\nShort discussion about the release checklist.\n\n## Sep 30\n\nDesign walked us through the new sidebar mockups.\nDesign walked us through the new sidebar mockups.\nAgreed to keep the weekly sync to thirty minutes.\n\n## Oct 1\n\nNothing urgent, mostly status updates.\nNothing urgent, mostly status updates.\nAction: Luis to write up the notes on the import tool.\n\n## Oct 2\n\nReviewed the open bugs and assigned owners.\nShort discussion about the release checklist.\n\n## Oct 5\n\nAgreed to keep the weekly sync to thirty minutes.\nBrief talk about hiring a second designer.\nReminder to book travel for the team offsite.\n\n## Oct 6\n\nTalked through the plan for the next sprint.\nBrief talk about hiring a second designer.\nDecided to postpone the redesign of the settings page.\n\n## Oct 7\n\nReviewed the metrics dashboard; signups are steady.\nDana shared feedback from two customer calls.\n\n## Oct 8\n\nAgreed to keep the weekly sync to thirty minutes.\nAction: Luis to write up the notes on the import tool.\nReminder to book travel for the team offsite.\n\n## Oct 9\n\nAction: update the contributing guide.\nLuis raised concerns about the size of the pull request queue.\nReminder to book travel for the team offsite.\n\n## Oct 12\n\nDiscussed how to handle support requests during the holidays.\nTalked through the plan for the next sprint.\nAgreed to keep the weekly sync to thirty minutes.\n\n## Oct 13\nTeam sync. Agreed to move the nightly backup window to 2 AM so it no longer overlaps with the import jobs. Dana will update the runbook.\n\n## Oct 14\n\nDiscussed how to handle support requests during the holidays.\nAction: update the contributing guide.\nLuis raised concerns about the size of the pull request queue.\n\n## Oct 15\n\nNothing urgent, mostly status updates.\nDana shared feedback from two customer calls.\n\n## Oct 16\n\nShort discussion about the release checklist.\nShort discussion about the release checklist.\nAgreed to keep the weekly sync to thirty minutes.\n\n## Oct 19\n\nDecided to postpone the redesign of the settings page.\nReminder to book travel for the team offsite.\n\n## Oct 20\n\nNothing urgent, mostly status updates.\nReviewed the open bugs and assigned owners.\n\n## Oct 21\n\nDiscussed how to handle support requests during the holidays.\nDiscussed how to handle support requests during the holidays.\n\n## Oct 22\n\nDana shared feedback from two customer calls.\nNothing urgent, mostly status updates.\nBrief talk about hiring a second designer.\n\n## Oct 23\n\nReviewed the open bugs and assigned owners.\nReminder to book travel for the team offsite.\nReviewed the metrics dashboard; signups are steady.\n\n## Oct 26\n\nAction: update the contributing guide.\nDesign walked us through the new sidebar mockups.\n\n## Oct 27\n\nReviewed the metrics dashboard; signups are steady.\nReviewed the open bugs and assigned owners.\nAgreed to keep the weekly sync to thirty minutes.\n\n## Oct 28\n\nReviewed the open bugs and assigned owners.\nAction: Luis to write up the notes on the import tool.\nDesign walked us through the new sidebar mockups.\n\n## Oct 29\n\nBrief talk about hiring a second designer.\nDiscussed how to handle support requests during the holidays.\nShort discussion about the release checklist.\n\n## Oct 30\n\nDecided to postpone the redesign of the settings page.\nAction: Luis to write up the notes on the import tool.\n\n## Nov 2\n\nReviewed the metrics dashboard; signups are steady.\nTalked through the plan for the next sprint.\n\n## Nov 3\n\nReviewed the metrics dashboard; signups are steady.\nLuis raised concerns about the size of the pull request queue.\nReminder to book travel for the team offsite.\n\n## Nov 4\n\nDana shared feedback from two customer calls.\nReminder to book travel for the team offsite.\n\n## Nov 5\n\nNothing urgent, mostly status updates.\nDana shared feedback from two customer calls.\n\n## Nov 6\n\nShort discussion about the release checklist.\nDana shared feedback from two customer calls.\n\n## Nov 9\n\nDesign walked us through the new sidebar mockups.\nTalked through the plan for the next sprint.\nDiscussed how to handle support requests during the holidays.\n\n## Nov 10\n\nDiscussed how to handle support requests during the holidays.\nDiscussed how to handle support requests during the holidays.\nDana shared feedback from two customer calls.\n\n## Nov 11\n\nDiscussed how to handle support requests during the holidays.\nAction: update the contributing guide.\n\n## Nov 12\n\nReviewed the metrics dashboard; signups are steady.\nAgreed to keep the weekly sync to thirty minutes.\nDiscussed how to handle support requests during the holidays.\n\n## Nov 13\n\nAction: Luis to write up the notes on the import tool.\nReminder to book travel for the team offsite.\nReminder to book travel for the team offsite.\n\n## Nov 16\n\nReviewed the open bugs and assigned owners.\nDana shared feedback from two customer calls.\n\n## Nov 17\n\nBrief talk about hiring a second designer.\nDiscussed how to handle support requests during the holidays.\n\n## Nov 18\n\nAction: Luis to write up the notes on the import tool.\nReviewed the metrics dashboard; signups are steady.\n\n## Nov 19\n\nLuis raised concerns about the size of the pull request queue.\nDesign walked us through the new sidebar mockups.\nShort discussion about the release checklist.\n\n## Nov 20\n\nAgreed to keep the weekly sync to thirty minutes.\nDesign walked us through the new sidebar mockups.\n\n## Nov 23\n\nLuis raised concerns about the size of the pull request queue.\nAction: Luis to write up the notes on the import tool.\nReviewed the metrics dashboard; signups are steady.\n"
+  },
+  {
+    "id": "n97",
+    "title": "Lisbon trip diary",
+    "path": "Travel",
+    "updatedAt": "2025-10-20",
+    "markdown": "# Lisbon trip diary\n\n## Sep 29\n\nSpent the afternoon at the tile museum, far bigger than expected.\nThe metro is clean and easy; got a day pass.\n\n## Sep 30\n\nTook a day trip to Sintra, foggy but atmospheric.\nWatched the sunset from a viewpoint with a crowd of locals and a guitarist.\n\n## Oct 1\n\nBought a few postcards and failed to find stamps.\nThe metro is clean and easy; got a day pass.\nBought a few postcards and failed to find stamps.\n\n## Oct 2\n\nFeet are sore, but the hills are worth it.\nWandered through the Belem tower area and the monastery.\nBought a few postcards and failed to find stamps.\n\n## Oct 3\n\nThe metro is clean and easy; got a day pass.\nThe metro is clean and easy; got a day pass.\n\n## Oct 6\n\nCoffee on a terrace and an hour of people watching.\nFeet are sore, but the hills are worth it.\n\n## Oct 7\n\nCoffee on a terrace and an hour of people watching.\nBought a few postcards and failed to find stamps.\n\n## Oct 8\n\nFeet are sore, but the hills are worth it.\nRainy morning, ducked into a bookshop that smelled of old paper.\n\n## Oct 9\n\nCoffee on a terrace and an hour of people watching.\nSpent the afternoon at the tile museum, far bigger than expected.\n\n## Oct 10\n\nTook a day trip to Sintra, foggy but atmospheric.\nWandered through the Belem tower area and the monastery.\nCoffee on a terrace and an hour of people watching.\n\n## Oct 13\n\nSpent the afternoon at the tile museum, far bigger than expected.\nDinner in a tiny place with six tables and no menu.\nDinner in a tiny place with six tables and no menu.\n\n## Oct 14\n\nCoffee on a terrace and an hour of people watching.\nTook tram 28 early to avoid the queues.\nBought a few postcards and failed to find stamps.\n\n## Oct 15\n\nCrossed the river by ferry; the light on the water was lovely.\nWalked uphill for an hour through Alfama and got lost in the best way.\n\n## Oct 16\n\nThe metro is clean and easy; got a day pass.\nCrossed the river by ferry; the light on the water was lovely.\n\n## Oct 17\n\nThe metro is clean and easy; got a day pass.\nFeet are sore, but the hills are worth it.\nDinner in a tiny place with six tables and no menu.\n\n## Oct 20\n\nTook a day trip to Sintra, foggy but atmospheric.\nBought a ceramic dish from a stall near the cathedral.\nTook tram 28 early to avoid the queues.\n\n## Oct 21\n\nBought a ceramic dish from a stall near the cathedral.\nSpent the afternoon at the tile museum, far bigger than expected.\n\n## Oct 22\n\nThe metro is clean and easy; got a day pass.\nFeet are sore, but the hills are worth it.\nRainy morning, ducked into a bookshop that smelled of old paper.\n\n## Oct 23\n\nBought a ceramic dish from a stall near the cathedral.\nDinner in a tiny place with six tables and no menu.\n\n## Oct 24\n\nWalked uphill for an hour through Alfama and got lost in the best way.\nBought a few postcards and failed to find stamps.\nSpent the afternoon at the tile museum, far bigger than expected.\n\n## Oct 27\n\nTook tram 28 early to avoid the queues.\nBought a ceramic dish from a stall near the cathedral.\n\n## Oct 28\n\nWalked uphill for an hour through Alfama and got lost in the best way.\nSpent the afternoon at the tile museum, far bigger than expected.\nBought a few postcards and failed to find stamps.\n\n## Oct 29\n\nWalked uphill for an hour through Alfama and got lost in the best way.\nWatched the sunset from a viewpoint with a crowd of locals and a guitarist.\nCoffee on a terrace and an hour of people watching.\n\n## Oct 30\n\nBought a few postcards and failed to find stamps.\nSpent the afternoon at the tile museum, far bigger than expected.\nCrossed the river by ferry; the light on the water was lovely.\n\n## Oct 31\n\nCoffee on a terrace and an hour of people watching.\nSpent the afternoon at the tile museum, far bigger than expected.\n\n## Nov 3\n\nWandered through the Belem tower area and the monastery.\nThe metro is clean and easy; got a day pass.\nRainy morning, ducked into a bookshop that smelled of old paper.\n\n## Nov 4\n\nWatched the sunset from a viewpoint with a crowd of locals and a guitarist.\nTook a day trip to Sintra, foggy but atmospheric.\n\n## Nov 5\nBest pastel de nata of the whole trip was at Manteigaria, near the Time Out Market. The custard was still warm. Went back a second time before leaving.\n\n## Nov 6\n\nLunch was grilled sardines and a cold glass of vinho verde.\nTook tram 28 early to avoid the queues.\nTook tram 28 early to avoid the queues.\n\n## Nov 7\n\nCrossed the river by ferry; the light on the water was lovely.\nRainy morning, ducked into a bookshop that smelled of old paper.\nFeet are sore, but the hills are worth it.\n\n## Nov 10\n\nThe metro is clean and easy; got a day pass.\nDinner in a tiny place with six tables and no menu.\n\n## Nov 11\n\nCrossed the river by ferry; the light on the water was lovely.\nFeet are sore, but the hills are worth it.\nRainy morning, ducked into a bookshop that smelled of old paper.\n\n## Nov 12\n\nWatched the sunset from a viewpoint with a crowd of locals and a guitarist.\nTook tram 28 early to avoid the queues.\n\n## Nov 13\n\nWalked uphill for an hour through Alfama and got lost in the best way.\nSpent the afternoon at the tile museum, far bigger than expected.\nSpent the afternoon at the tile museum, far bigger than expected.\n\n## Nov 14\n\nDinner in a tiny place with six tables and no menu.\nDinner in a tiny place with six tables and no menu.\nBought a ceramic dish from a stall near the cathedral.\n\n## Nov 17\n\nThe metro is clean and easy; got a day pass.\nLunch was grilled sardines and a cold glass of vinho verde.\n\n## Nov 18\n\nTook tram 28 early to avoid the queues.\nBought a ceramic dish from a stall near the cathedral.\nLunch was grilled sardines and a cold glass of vinho verde.\n\n## Nov 19\n\nWatched the sunset from a viewpoint with a crowd of locals and a guitarist.\nDinner in a tiny place with six tables and no menu.\nWandered through the Belem tower area and the monastery.\n\n## Nov 20\n\nLunch was grilled sardines and a cold glass of vinho verde.\nDinner in a tiny place with six tables and no menu.\n\n## Nov 21\n\nWatched the sunset from a viewpoint with a crowd of locals and a guitarist.\nBought a few postcards and failed to find stamps.\n"
   }
 ]

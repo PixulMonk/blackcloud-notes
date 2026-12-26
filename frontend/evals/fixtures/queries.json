@@ -7,10 +7,7 @@
       "n01": 3,
       "n02": 1
     },
-    "keywords": [
-      "$6",
-      "$15"
-    ],
+    "keywords": ["$6", "$15"],
     "answerable": true
   },
   {
@@ -20,10 +17,7 @@
     "relevant": {
       "n06": 3
     },
-    "keywords": [
-      "listener",
-      "cleanup"
-    ],
+    "keywords": ["listener", "cleanup"],
     "answerable": true
   },
   {
@@ -33,9 +27,7 @@
     "relevant": {
       "n05": 3
     },
-    "keywords": [
-      "transaction mode"
-    ],
+    "keywords": ["transaction mode"],
     "answerable": true
   },
   {
@@ -45,9 +37,7 @@
     "relevant": {
       "n10": 3
     },
-    "keywords": [
-      "230"
-    ],
+    "keywords": ["230"],
     "answerable": true
   },
   {
@@ -58,10 +48,7 @@
       "n13": 3,
       "n14": 3
     },
-    "keywords": [
-      "ryokan",
-      "adapter"
-    ],
+    "keywords": ["ryokan", "adapter"],
     "answerable": true
   },
   {
@@ -71,9 +58,7 @@
     "relevant": {
       "n16": 3
     },
-    "keywords": [
-      "January 9"
-    ],
+    "keywords": ["January 9"],
     "answerable": true
   },
   {
@@ -83,9 +68,7 @@
     "relevant": {
       "n15": 3
     },
-    "keywords": [
-      "5:30"
-    ],
+    "keywords": ["5:30"],
     "answerable": true
   },
   {
@@ -95,9 +78,7 @@
     "relevant": {
       "n07": 3
     },
-    "keywords": [
-      "rebase -i"
-    ],
+    "keywords": ["rebase -i"],
     "answerable": true
   },
   {
@@ -107,9 +88,7 @@
     "relevant": {
       "n18": 3
     },
-    "keywords": [
-      "cosine"
-    ],
+    "keywords": ["cosine"],
     "answerable": true
   },
   {
@@ -119,9 +98,7 @@
     "relevant": {
       "n22": 3
     },
-    "keywords": [
-      "500"
-    ],
+    "keywords": ["500"],
     "answerable": true
   },
   {
@@ -133,10 +110,7 @@
       "n26": 1,
       "n02": 1
     },
-    "keywords": [
-      "three tiers",
-      "20%"
-    ],
+    "keywords": ["three tiers", "20%"],
     "answerable": true
   },
   {
@@ -146,9 +120,7 @@
     "relevant": {
       "n21": 3
     },
-    "keywords": [
-      "sleeping"
-    ],
+    "keywords": ["sleeping"],
     "answerable": true
   },
   {
@@ -158,9 +130,7 @@
     "relevant": {
       "n24": 3
     },
-    "keywords": [
-      "mug"
-    ],
+    "keywords": ["mug"],
     "answerable": true
   },
   {
@@ -170,9 +140,7 @@
     "relevant": {
       "n23": 3
     },
-    "keywords": [
-      "router"
-    ],
+    "keywords": ["router"],
     "answerable": true
   },
   {
@@ -182,10 +150,7 @@
     "relevant": {
       "n09": 3
     },
-    "keywords": [
-      "export",
-      "2 per hour"
-    ],
+    "keywords": ["export", "2 per hour"],
     "answerable": true
   },
   {
@@ -196,10 +161,7 @@
       "n08": 3,
       "n05": 2
     },
-    "keywords": [
-      "redis",
-      "PgBouncer"
-    ],
+    "keywords": ["redis", "PgBouncer"],
     "answerable": true
   },
   {
@@ -209,10 +171,7 @@
     "relevant": {
       "n20": 3
     },
-    "keywords": [
-      "deposit",
-      "photos"
-    ],
+    "keywords": ["deposit", "photos"],
     "answerable": true
   },
   {
@@ -222,9 +181,7 @@
     "relevant": {
       "n12": 3
     },
-    "keywords": [
-      "curry"
-    ],
+    "keywords": ["curry"],
     "answerable": true
   },
   {
@@ -234,9 +191,7 @@
     "relevant": {
       "n25": 3
     },
-    "keywords": [
-      "tap"
-    ],
+    "keywords": ["tap"],
     "answerable": true
   },
   {
@@ -247,10 +202,7 @@
       "n26": 3,
       "n01": 1
     },
-    "keywords": [
-      "too quickly",
-      "discount"
-    ],
+    "keywords": ["too quickly", "discount"],
     "answerable": true
   },
   {
@@ -273,6 +225,645 @@
     "id": "q23",
     "type": "unanswerable",
     "query": "What was my last blood pressure reading?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q24",
+    "type": "paraphrase",
+    "query": "How much does the main competitor charge per user?",
+    "relevant": {
+      "n27": 3
+    },
+    "keywords": ["$8"],
+    "answerable": true
+  },
+  {
+    "id": "q25",
+    "type": "paraphrase",
+    "query": "Which slides did Dana want me to put together for the board?",
+    "relevant": {
+      "n29": 3
+    },
+    "keywords": ["board update"],
+    "answerable": true
+  },
+  {
+    "id": "q26",
+    "type": "paraphrase",
+    "query": "What feedback did Dana give about the documentation examples?",
+    "relevant": {
+      "n30": 3
+    },
+    "keywords": ["API docs"],
+    "answerable": true
+  },
+  {
+    "id": "q27",
+    "type": "exact",
+    "query": "What was the goal of sprint 15?",
+    "relevant": {
+      "n33": 3
+    },
+    "keywords": ["Markdown import"],
+    "answerable": true
+  },
+  {
+    "id": "q28",
+    "type": "paraphrase",
+    "query": "What did users complain about most in February?",
+    "relevant": {
+      "n38": 3
+    },
+    "keywords": ["Search is slow"],
+    "answerable": true
+  },
+  {
+    "id": "q29",
+    "type": "paraphrase",
+    "query": "Why were people unable to sign in for forty minutes?",
+    "relevant": {
+      "n36": 3
+    },
+    "keywords": ["certificate"],
+    "answerable": true
+  },
+  {
+    "id": "q30",
+    "type": "vague",
+    "query": "What went wrong in the outage and what did we change after?",
+    "relevant": {
+      "n36": 3
+    },
+    "keywords": ["certificate", "alert"],
+    "answerable": true
+  },
+  {
+    "id": "q31",
+    "type": "paraphrase",
+    "query": "Why was the notes listing so slow for heavy users?",
+    "relevant": {
+      "n42": 3
+    },
+    "keywords": ["composite index"],
+    "answerable": true
+  },
+  {
+    "id": "q32",
+    "type": "paraphrase",
+    "query": "When should the offline beta be ready?",
+    "relevant": {
+      "n35": 3,
+      "n03": 1
+    },
+    "keywords": ["June 15"],
+    "answerable": true
+  },
+  {
+    "id": "q33",
+    "type": "paraphrase",
+    "query": "What did we end up calling the sync service?",
+    "relevant": {
+      "n94": 3
+    },
+    "keywords": ["Relay"],
+    "answerable": true
+  },
+  {
+    "id": "q34",
+    "type": "paraphrase",
+    "query": "Which tomato variety did best in the garden this year?",
+    "relevant": {
+      "n95": 3
+    },
+    "keywords": ["Sungold"],
+    "answerable": true
+  },
+  {
+    "id": "q35",
+    "type": "paraphrase",
+    "query": "When did we shift the nightly job window to avoid the imports?",
+    "relevant": {
+      "n96": 3
+    },
+    "keywords": ["2 AM"],
+    "answerable": true
+  },
+  {
+    "id": "q36",
+    "type": "paraphrase",
+    "query": "Where did I eat the best custard tart in Lisbon?",
+    "relevant": {
+      "n97": 3
+    },
+    "keywords": ["Manteigaria"],
+    "answerable": true
+  },
+  {
+    "id": "q37",
+    "type": "paraphrase",
+    "query": "When does my new lease begin?",
+    "relevant": {
+      "n74": 3
+    },
+    "keywords": ["January 1"],
+    "answerable": true
+  },
+  {
+    "id": "q38",
+    "type": "paraphrase",
+    "query": "Who do I contact at the new apartment?",
+    "relevant": {
+      "n75": 3,
+      "n74": 1
+    },
+    "keywords": ["Rivera"],
+    "answerable": true
+  },
+  {
+    "id": "q39",
+    "type": "paraphrase",
+    "query": "When is the cat due for her next jab?",
+    "relevant": {
+      "n63": 3
+    },
+    "keywords": ["August 15"],
+    "answerable": true
+  },
+  {
+    "id": "q40",
+    "type": "paraphrase",
+    "query": "What is the difference between precision and recall?",
+    "relevant": {
+      "n82": 3
+    },
+    "keywords": ["harmonic mean"],
+    "answerable": true
+  },
+  {
+    "id": "q41",
+    "type": "paraphrase",
+    "query": "How long should I roast a whole chicken?",
+    "relevant": {
+      "n54": 3
+    },
+    "keywords": ["1 hour 20"],
+    "answerable": true
+  },
+  {
+    "id": "q42",
+    "type": "paraphrase",
+    "query": "What do I pay each month for streaming and music?",
+    "relevant": {
+      "n73": 3
+    },
+    "keywords": ["Streaming: $12", "Music: $11"],
+    "answerable": true
+  },
+  {
+    "id": "q43",
+    "type": "paraphrase",
+    "query": "How heavy is my current squat?",
+    "relevant": {
+      "n65": 3
+    },
+    "keywords": ["80 kg"],
+    "answerable": true
+  },
+  {
+    "id": "q44",
+    "type": "paraphrase",
+    "query": "By what date do I have to file my taxes?",
+    "relevant": {
+      "n72": 3
+    },
+    "keywords": ["April 30"],
+    "answerable": true
+  },
+  {
+    "id": "q45",
+    "type": "exact",
+    "query": "ss -tulpn",
+    "relevant": {
+      "n49": 3
+    },
+    "keywords": ["listening ports"],
+    "answerable": true
+  },
+  {
+    "id": "q46",
+    "type": "unanswerable",
+    "query": "What is my mortgage interest rate?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q47",
+    "type": "unanswerable",
+    "query": "Which restaurant did we book for the team dinner in May?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q48",
+    "type": "paraphrase",
+    "query": "What did we decide to charge different kinds of customers, including the yearly payment incentive?",
+    "relevant": {
+      "n01": 3,
+      "n02": 1
+    },
+    "keywords": ["$6/month", "$15 per seat/month", "20% discount"],
+    "answerable": true
+  },
+  {
+    "id": "q49",
+    "type": "paraphrase",
+    "query": "How did we stop the browser from consuming ridiculous amounts of memory after being left open?",
+    "relevant": {
+      "n06": 3
+    },
+    "keywords": [
+      "removeEventListener",
+      "cleanup function",
+      "detached DOM nodes"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q50",
+    "type": "paraphrase",
+    "query": "What's the trick for making the database reuse fewer open connections when lots of requests arrive?",
+    "relevant": {
+      "n05": 3
+    },
+    "keywords": ["PgBouncer", "transaction mode", "Pool size is 20"],
+    "answerable": true
+  },
+  {
+    "id": "q51",
+    "type": "paraphrase",
+    "query": "What did I say I should do to make the bread rise slowly while I'm asleep?",
+    "relevant": {
+      "n10": 3
+    },
+    "keywords": ["Bulk ferment", "overnight in the fridge", "Dutch oven"],
+    "answerable": true
+  },
+  {
+    "id": "q52",
+    "type": "paraphrase",
+    "query": "Which parts of Japan am I visiting, and how long am I spending in each major city?",
+    "relevant": {
+      "n13": 3
+    },
+    "keywords": ["Tokyo: 5 nights", "Kyoto: 3 nights", "Day trip to Nara"],
+    "answerable": true
+  },
+  {
+    "id": "q53",
+    "type": "paraphrase",
+    "query": "What should I change in my learning setup if the model keeps going unstable or takes forever to improve?",
+    "relevant": {
+      "n17": 3
+    },
+    "keywords": ["learning rate", "diverges", "regularization"],
+    "answerable": true
+  },
+  {
+    "id": "q54",
+    "type": "paraphrase",
+    "query": "What was the reason our sign-in system suddenly stopped accepting people, and what did we do about it?",
+    "relevant": {
+      "n36": 3
+    },
+    "keywords": [
+      "TLS certificate",
+      "renewed the certificate by hand",
+      "alert 14 days"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q55",
+    "type": "paraphrase",
+    "query": "How did we make loading the list of someone's notes much faster for people with large collections?",
+    "relevant": {
+      "n42": 3
+    },
+    "keywords": ["full table scan", "composite index", "30 ms"],
+    "answerable": true
+  },
+  {
+    "id": "q56",
+    "type": "paraphrase",
+    "query": "What is the difference between the two ways of laying out elements when building a webpage?",
+    "relevant": {
+      "n47": 3
+    },
+    "keywords": ["one dimension", "two", "gap"],
+    "answerable": true
+  },
+  {
+    "id": "q57",
+    "type": "paraphrase",
+    "query": "What should I remember when deciding which information is safe to keep temporarily on a shared server?",
+    "relevant": {
+      "n51": 3
+    },
+    "keywords": ["TTL of 300 seconds", "Invalidate on logout", "Never cache"],
+    "answerable": true
+  },
+  {
+    "id": "q58",
+    "type": "paraphrase",
+    "query": "How much progress have I made toward running a longer race, and what training change did I plan next?",
+    "relevant": {
+      "n15": 3
+    },
+    "keywords": ["half marathon", "5:30 per km", "tempo run"],
+    "answerable": true
+  },
+  {
+    "id": "q59",
+    "type": "paraphrase",
+    "query": "What did I notice about my energy and sleep after changing how I start my mornings?",
+    "relevant": {
+      "n21": 3
+    },
+    "keywords": ["Twenty minutes", "sleeping", "afternoon slump"],
+    "answerable": true
+  },
+  {
+    "id": "q60",
+    "type": "paraphrase",
+    "query": "What financial cushion am I trying to build, and how much do I intend to put away regularly?",
+    "relevant": {
+      "n22": 3
+    },
+    "keywords": ["500 per month", "six months of expenses", "Emergency fund"],
+    "answerable": true
+  },
+  {
+    "id": "q61",
+    "type": "paraphrase",
+    "query": "What was the advice about choosing investments that I should keep in mind over a very long period?",
+    "relevant": {
+      "n71": 3
+    },
+    "keywords": ["Low fees", "Global equity funds", "rebalance once a year"],
+    "answerable": true
+  },
+  {
+    "id": "q62",
+    "type": "paraphrase",
+    "query": "What qualities should I evaluate when interviewing someone for the visual design position?",
+    "relevant": {
+      "n39": 3
+    },
+    "keywords": ["portfolio quality", "systems thinking", "collaboration"],
+    "answerable": true
+  },
+  {
+    "id": "q63",
+    "type": "paraphrase",
+    "query": "What did the team agree to do about the regular catch-up, and what was Luis supposed to prepare?",
+    "relevant": {
+      "n96": 3
+    },
+    "keywords": [
+      "thirty minutes",
+      "Luis to write up the notes on the import tool"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q64",
+    "type": "paraphrase",
+    "query": "Which garden plants were attracting unwanted insects, and what homemade treatment did I use?",
+    "relevant": {
+      "n95": 3
+    },
+    "keywords": ["Aphids on the beans", "soapy water"],
+    "answerable": true
+  },
+  {
+    "id": "q65",
+    "type": "paraphrase",
+    "query": "Where did I find the particularly good Portuguese custard pastry, and what made it memorable?",
+    "relevant": {
+      "n97": 3
+    },
+    "keywords": ["Manteigaria", "Time Out Market", "custard was still warm"],
+    "answerable": true
+  },
+  {
+    "id": "q66",
+    "type": "paraphrase",
+    "query": "What was the problem with the rental deposit, and what evidence was I planning to send to challenge the deduction?",
+    "relevant": {
+      "n20": 3
+    },
+    "keywords": ["security deposit", "carpet needs replacing", "itemized list"],
+    "answerable": true
+  },
+  {
+    "id": "q67",
+    "type": "paraphrase",
+    "query": "What did the team choose as the new identity for the synchronization service instead of the other candidates?",
+    "relevant": {
+      "n94": 3
+    },
+    "keywords": ["Relay", "Courier", "Bridge"],
+    "answerable": true
+  },
+  {
+    "id": "q68",
+    "type": "vague",
+    "query": "sprint 16 goal",
+    "relevant": {
+      "n34": 3
+    },
+    "keywords": ["sidebar tree", "Virtualize long folder lists"],
+    "answerable": true
+  },
+  {
+    "id": "q69",
+    "type": "vague",
+    "query": "that thing about the outage",
+    "relevant": {
+      "n36": 3
+    },
+    "keywords": ["expired", "renewal job"],
+    "answerable": true
+  },
+  {
+    "id": "q70",
+    "type": "vague",
+    "query": "what did dana want me to prepare for the board again",
+    "relevant": {
+      "n29": 3
+    },
+    "keywords": ["three slides", "usage growth", "the roadmap"],
+    "answerable": true
+  },
+  {
+    "id": "q71",
+    "type": "vague",
+    "query": "those customer complaints about the app",
+    "relevant": {
+      "n37": 3,
+      "n38": 3
+    },
+    "keywords": ["Search is slow", "pin favourite notes", "Dark mode contrast"],
+    "answerable": true
+  },
+  {
+    "id": "q72",
+    "type": "vague",
+    "query": "the weird thing with the import test",
+    "relevant": {
+      "n94": 3
+    },
+    "keywords": ["flaky import test", "one run in ten"],
+    "answerable": true
+  },
+  {
+    "id": "q73",
+    "type": "multi",
+    "query": "What do I need to remember for the Japan holiday, both for the itinerary and things to bring?",
+    "relevant": {
+      "n13": 3,
+      "n14": 3
+    },
+    "keywords": ["October 14", "Kyoto ryokan", "Type A plug adapter"],
+    "answerable": true
+  },
+  {
+    "id": "q74",
+    "type": "multi",
+    "query": "What are the main goals for the product in the next quarter, and what measurable targets did we set for the offline work?",
+    "relevant": {
+      "n03": 3,
+      "n35": 3
+    },
+    "keywords": ["Offline mode", "June 15", "90% of edits"],
+    "answerable": true
+  },
+  {
+    "id": "q75",
+    "type": "multi",
+    "query": "Compare the old monthly housing budget with the terms of the newer rental agreement.",
+    "relevant": {
+      "n22": 3,
+      "n74": 3
+    },
+    "keywords": ["Rent", "1400", "1500 per month"],
+    "answerable": true
+  },
+  {
+    "id": "q76",
+    "type": "multi",
+    "query": "What were the main things customers were unhappy about earlier in the year, and which issues had improved or changed by the following month?",
+    "relevant": {
+      "n37": 3,
+      "n38": 3
+    },
+    "keywords": [
+      "Dark mode contrast",
+      "Confusion about how the encryption works",
+      "pin favourite notes"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q77",
+    "type": "multi",
+    "query": "What happened to the build and test process over time, and how was the slow installation step improved?",
+    "relevant": {
+      "n40": 3
+    },
+    "keywords": ["4 minutes", "90 seconds", "90 seconds to 15"],
+    "answerable": true
+  },
+  {
+    "id": "q78",
+    "type": "exact",
+    "query": "what's the git command to stash untracked files too?",
+    "relevant": {
+      "n07": 3
+    },
+    "keywords": ["git stash -u"],
+    "answerable": true
+  },
+  {
+    "id": "q79",
+    "type": "exact",
+    "query": "Which command shows listening ports along with the process using each one?",
+    "relevant": {
+      "n49": 3
+    },
+    "keywords": ["ss -tulpn"],
+    "answerable": true
+  },
+  {
+    "id": "q80",
+    "type": "exact",
+    "query": "what's the router admin address again?",
+    "relevant": {
+      "n23": 3
+    },
+    "keywords": ["192.168.1.1"],
+    "answerable": true
+  },
+  {
+    "id": "q81",
+    "type": "exact",
+    "query": "What name won the sync service naming vote?",
+    "relevant": {
+      "n94": 3
+    },
+    "keywords": ["Relay"],
+    "answerable": true
+  },
+  {
+    "id": "q82",
+    "type": "unanswerable",
+    "query": "What brand and model is the router installed at home?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q83",
+    "type": "unanswerable",
+    "query": "How much did the flights to Japan cost in total?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q84",
+    "type": "unanswerable",
+    "query": "What is the exact calorie count per serving of my sourdough loaf?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q85",
+    "type": "unanswerable",
+    "query": "What is the make and model of my car?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "q86",
+    "type": "unanswerable",
+    "query": "What is the name of the hotel in Shinjuku?",
     "relevant": {},
     "keywords": [],
     "answerable": false
