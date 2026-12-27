@@ -153,13 +153,10 @@ describe("help-only mode", () => {
     expect(await t.run()).toBe("answered");
     expect(
       t.requests.every(
-        (r) =>
-          r.tools?.length === 1 && r.tools[0].name === "search_help",
+        (r) => r.tools?.length === 1 && r.tools[0].name === "search_help",
       ),
     ).toBe(true);
-    expect(toolMessages(t.messages)[0].content).toContain(
-      "isn't available",
-    );
+    expect(toolMessages(t.messages)[0].content).toContain("isn't available");
     expect(t.approve).not.toHaveBeenCalled();
     expect(t.fake.calls.fetchAllCiphers).not.toHaveBeenCalled();
   });

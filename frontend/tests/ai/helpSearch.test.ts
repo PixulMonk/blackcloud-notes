@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 
+import { LlmError } from "@/lib/ai/errors";
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { clearHelpIndex, searchHelp } from "@/lib/ai/rag/helpSearch";
 import { executeTool } from "@/lib/ai/tools/execute";
@@ -15,8 +16,9 @@ const vectorFor = (text: string): number[] => {
   return [0.3, 0.3, 0.3];
 };
 
-const makeProvider = (fail = false) => {
+const makeProvider = (fail: boolean | "missing" = false) => {
   const embed = vi.fn(async (_model: string, texts: string[]) => {
+    if (fail === "missing") throw new LlmError("model_not_found", 404);
     if (fail) throw new Error("ollama down");
     return texts.map((t) => vectorFor(t.replace(/^search_\w+:\s*/, "")));
   });
@@ -71,7 +73,11 @@ describe("search_help tool", () => {
     cleanup = undefined;
   });
 
-  const run = async (provider: LlmProvider, query: string, approve = vi.fn()) => {
+  const run = async (
+    provider: LlmProvider,
+    query: string,
+    approve = vi.fn(),
+  ) => {
     const fake = await makeFakeHost({ notes: [] });
     cleanup = fake.destroy;
     const outcome = await executeTool(
@@ -95,7 +101,9 @@ describe("search_help tool", () => {
     const { outcome } = await run(provider, "how do I get a deleted note back");
 
     expect(outcome.status).toBe("done");
-    expect(outcome.text).toContain("question: What happens when I delete a note?");
+    expect(outcome.text).toContain(
+      "question: What happens when I delete a note?",
+    );
     expect(outcome.text).toContain("answer:");
     expect(outcome.label).toMatch(/Looked up the help pages · \d+ found/);
   });
@@ -126,5 +134,14 @@ describe("search_help tool", () => {
 
     expect(outcome.status).toBe("error");
     expect(outcome.text).toContain("don't guess");
+  });
+
+  it("should say how to install the search model when it's missing", async () => {
+    const { provider } = makeProvider("missing");
+
+    const { outcome } = await run(provider, "deleted note");
+
+    expect(outcome.status).toBe("error");
+    expect(outcome.label).toContain("ollama pull nomic-embed-text");
   });
 });

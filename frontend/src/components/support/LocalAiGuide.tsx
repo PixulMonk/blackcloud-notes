@@ -233,6 +233,16 @@ export default function LocalAiGuide() {
                   lookups, pick a model that supports tools. BlackCloud shows a
                   "tools" label next to those in Settings. llama3.2 has it.
                 </p>
+                <p>
+                  To search your notes by meaning and to look things up in the
+                  help pages, BlackCloud also needs a small search model. It
+                  doesn't chat, and it's a separate download:
+                </p>
+                <Code>ollama pull nomic-embed-text</Code>
+                <p>
+                  Without it, the assistant still works but only finds notes by
+                  matching words.
+                </p>
               </Step>
 
               <Step n={3} title="Let BlackCloud talk to Ollama">
@@ -329,8 +339,9 @@ export default function LocalAiGuide() {
               BlackCloud from the help pages, even with the notes switch off. It
               doesn't read your notes for that. The same models can offer a
               switch to let the assistant search, read, edit and create notes.
-              That switch is off until you turn it on. Every edit and every new note is shown to you first,
-              and nothing is written until you approve it.
+              That switch is off until you turn it on. Every edit and every new
+              note is shown to you first, and nothing is written until you
+              approve it.
             </p>
             <p>
               Notes can contain text that tries to give the AI orders. That's

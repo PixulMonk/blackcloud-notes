@@ -1,3 +1,4 @@
+import { LlmError } from "@/lib/ai/errors";
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { EMBED_MODEL } from "@/lib/ai/rag/constants";
 import { getNoteRetriever } from "@/lib/ai/rag/noteIndex";
@@ -16,6 +17,9 @@ const SEMANTIC_RESULTS = 5;
 export interface SemanticSearchResult extends SearchResult {
   // False when embeddings were unavailable and the keyword search answered.
   semantic: boolean;
+  // True when the keyword search answered because Ollama doesn't have the
+  // embedding model, so the user can be told how to install it.
+  missingModel?: boolean;
 }
 
 // Finds notes by meaning. An empty query still lists titles, and if the
@@ -40,7 +44,14 @@ export async function semanticSearch(
         : [];
     });
     return { hits, total: hits.length, titlesOnly: false, semantic: true };
-  } catch {
-    return { ...(await searchNotes(host, query)), semantic: false };
+  } catch (error) {
+    return {
+      ...(await searchNotes(host, query)),
+      semantic: false,
+      missingModel: isMissingModel(error),
+    };
   }
 }
+
+export const isMissingModel = (error: unknown): boolean =>
+  error instanceof LlmError && error.code === "model_not_found";

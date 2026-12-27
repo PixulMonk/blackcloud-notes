@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 
+import { LlmError } from "@/lib/ai/errors";
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { clearNoteIndex } from "@/lib/ai/rag/noteIndex";
 import { keepRelevant } from "@/lib/ai/rag/relevance";
@@ -18,8 +19,9 @@ const vectorFor = (text: string): number[] => {
   return [0.5, 0.5];
 };
 
-const makeProvider = (fail = false) => {
+const makeProvider = (fail: boolean | "missing" = false) => {
   const embed = vi.fn(async (_model: string, texts: string[]) => {
+    if (fail === "missing") throw new LlmError("model_not_found", 404);
     if (fail) throw new Error("ollama down");
     return texts.map((t) => vectorFor(t.replace(/^search_\w+:\s*/, "")));
   });
@@ -88,7 +90,18 @@ describe("semanticSearch", () => {
     const result = await semanticSearch(host, provider, "milk");
 
     expect(result.semantic).toBe(false);
+    expect(result.missingModel).toBe(false);
     expect(result.hits.map((h) => h.id)).toEqual(["n1"]);
+  });
+
+  it("should flag a missing embedding model when falling back", async () => {
+    const host = await hostWith({ notes });
+    const { provider } = makeProvider("missing");
+
+    const result = await semanticSearch(host, provider, "milk");
+
+    expect(result.semantic).toBe(false);
+    expect(result.missingModel).toBe(true);
   });
 });
 
@@ -193,5 +206,15 @@ describe("search_notes tool", () => {
 
     expect(outcome.status).toBe("done");
     expect(outcome.label).toContain("(keyword)");
+    expect(outcome.label).not.toContain("ollama pull");
+  });
+
+  it("should say how to install the search model when it's missing", async () => {
+    const { provider } = makeProvider("missing");
+
+    const outcome = await run(provider, "milk");
+
+    expect(outcome.status).toBe("done");
+    expect(outcome.label).toContain("ollama pull nomic-embed-text");
   });
 });

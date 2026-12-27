@@ -13,8 +13,9 @@ import type {
   ToolContext,
   ToolOutcome,
 } from "@/lib/ai/tools/types";
+import { EMBED_MODEL } from "@/lib/ai/rag/constants";
 import { searchHelp } from "@/lib/ai/rag/helpSearch";
-import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
+import { isMissingModel, semanticSearch } from "@/lib/ai/rag/semanticSearch";
 import { validateToolCall, type ParsedTool } from "@/lib/ai/tools/validate";
 import { createNote, prepareEdit } from "@/lib/ai/tools/writes";
 import type { ToolCall } from "@/lib/ai/provider/types";
@@ -101,13 +102,15 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
         });
         if (!ok) return outcome("denied", "Search declined", DENIED);
       }
-      const { hits, total, titlesOnly, semantic } = await semanticSearch(
-        host,
-        ctx.provider,
-        tool.query,
-      );
+      const { hits, total, titlesOnly, semantic, missingModel } =
+        await semanticSearch(host, ctx.provider, tool.query);
+      const fallback = semantic
+        ? ""
+        : missingModel
+          ? ` (keyword; run ollama pull ${EMBED_MODEL} for better search)`
+          : " (keyword)";
       const label = tool.query
-        ? `Searched for ${quote(tool.query)} · ${total} found${semantic ? "" : " (keyword)"}`
+        ? `Searched for ${quote(tool.query)} · ${total} found${fallback}`
         : `Listed note titles · ${total}`;
       if (!hits.length) return outcome("done", label, "No notes matched.");
 
@@ -133,11 +136,13 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
       let hits;
       try {
         hits = await searchHelp(ctx.provider, tool.query);
-      } catch {
+      } catch (error) {
         if (ctx.signal.aborted) throw new LlmError("aborted");
         return outcome(
           "error",
-          "Couldn't search the help pages",
+          isMissingModel(error)
+            ? `Help search needs the search model: run ollama pull ${EMBED_MODEL}`
+            : "Couldn't search the help pages",
           "Error: The help pages couldn't be searched right now. Tell the user you can't check them, and don't guess.",
         );
       }
