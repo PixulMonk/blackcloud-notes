@@ -7,6 +7,18 @@ import type {
 } from "@/lib/ai/rag/types";
 import { chunkForEmbedding } from "./chunk";
 
+// Text put in front of what gets embedded. Each embedding model is trained with
+// its own, so a model that isn't nomic-embed-text needs its own.
+export interface EmbedPrefixes {
+  document: string;
+  query: string;
+}
+
+export const NOMIC_PREFIXES: EmbedPrefixes = {
+  document: "search_document: ",
+  query: "search_query: ",
+};
+
 // Splits every note into chunks and embeds them once (the slow part), then
 // returns the search function, which only has to embed the question. It ranks
 // chunks, then keeps each note's best one, so it returns notes with the score
@@ -15,11 +27,12 @@ export async function makeScoredVectorRetriever(
   notes: IndexableNote[],
   provider: LlmProvider,
   model: string,
+  prefixes: EmbedPrefixes = NOMIC_PREFIXES,
 ): Promise<ScoredRetriever> {
   const entries = notes.flatMap((note) =>
     chunkForEmbedding(note.markdown).map((text) => ({
       noteId: note.id,
-      text: `search_document: ${note.title}\n${text}`,
+      text: `${prefixes.document}${note.title}\n${text}`,
     })),
   );
 
@@ -35,7 +48,7 @@ export async function makeScoredVectorRetriever(
 
   return async (query, k) => {
     const [queryVector] = await provider.embed(model, [
-      `search_query: ${query}`,
+      `${prefixes.query}${query}`,
     ]);
     const seenIds = new Set<string>();
 
@@ -57,7 +70,13 @@ export async function makeVectorRetriever(
   notes: IndexableNote[],
   provider: LlmProvider,
   model: string,
+  prefixes: EmbedPrefixes = NOMIC_PREFIXES,
 ): Promise<Retriever> {
-  const scored = await makeScoredVectorRetriever(notes, provider, model);
+  const scored = await makeScoredVectorRetriever(
+    notes,
+    provider,
+    model,
+    prefixes,
+  );
   return async (query, k) => (await scored(query, k)).map((hit) => hit.id);
 }
