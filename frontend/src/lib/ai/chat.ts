@@ -1,6 +1,7 @@
 import { ActionBlockedError, makeNonce } from "@/lib/ai/actions";
 import { estimateTokens } from "@/lib/ai/tokens";
-import { TOOL_SPECS, toolsSystemAddendum } from "@/lib/ai/tools/definitions";
+import { toolSpecsFor, toolsSystemAddendum } from "@/lib/ai/tools/definitions";
+import type { ToolMode } from "@/lib/ai/tools/types";
 import type { ChatMessage } from "@/lib/ai/provider/types";
 
 export interface ToolActivity {
@@ -39,6 +40,7 @@ function systemPrompt(
   note: NoteContext | undefined,
   nonce: string,
   toolsNonce?: string,
+  toolsMode: ToolMode = "all",
 ): string {
   const lines = [
     "You are a helpful assistant inside a private note-taking app. You run on the user's own computer.",
@@ -52,7 +54,7 @@ function systemPrompt(
       `<note-${nonce}>\n${note.markdown}\n</note-${nonce}>`,
     );
   }
-  if (toolsNonce) lines.push(toolsSystemAddendum(toolsNonce));
+  if (toolsNonce) lines.push(toolsSystemAddendum(toolsNonce, toolsMode));
   return lines.join("\n\n");
 }
 
@@ -70,8 +72,10 @@ export function buildChatMessages(args: {
   numCtx: number;
   // Set when the model is given tools; its value is the tag tool results use.
   toolsNonce?: string;
+  // Which tools the model is given. Defaults to all of them.
+  toolsMode?: ToolMode;
 }): BuiltChat {
-  const { history, note, numCtx, toolsNonce } = args;
+  const { history, note, numCtx, toolsNonce, toolsMode = "all" } = args;
 
   if (note && estimateTokens(note.markdown) > numCtx * NOTE_SHARE) {
     throw new ActionBlockedError(
@@ -80,7 +84,7 @@ export function buildChatMessages(args: {
   }
 
   const nonce = makeNonce(note?.markdown ?? "");
-  const system = systemPrompt(note, nonce, toolsNonce);
+  const system = systemPrompt(note, nonce, toolsNonce, toolsMode);
 
   const usable = history.filter(
     (turn) =>
@@ -91,7 +95,9 @@ export function buildChatMessages(args: {
   );
 
   // The tool definitions are sent with every request and take room too.
-  const toolsCost = toolsNonce ? estimateTokens(JSON.stringify(TOOL_SPECS)) : 0;
+  const toolsCost = toolsNonce
+    ? estimateTokens(JSON.stringify(toolSpecsFor(toolsMode)))
+    : 0;
   let room = numCtx - CHAT_REPLY_RESERVE - estimateTokens(system) - toolsCost;
   const kept: ChatTurn[] = [];
   for (let i = usable.length - 1; i >= 0; i--) {

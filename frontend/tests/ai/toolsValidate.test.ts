@@ -17,6 +17,21 @@ const bad = (name: string, args: Record<string, unknown>) => {
   return result.ok ? "" : result.error;
 };
 
+describe("validateToolCall: search_help", () => {
+  it("accepts a question and tidies it into one line", () => {
+    expect(ok("search_help", { query: "  is my  data\nsafe? " })).toEqual({
+      name: "search_help",
+      query: "is my data safe?",
+    });
+  });
+
+  it("refuses a missing or empty question", () => {
+    expect(bad("search_help", {})).toContain("search_help needs");
+    expect(bad("search_help", { query: "   " })).toContain("search_help needs");
+    expect(bad("search_help", { query: 42 })).toContain("search_help needs");
+  });
+});
+
 describe("validateToolCall", () => {
   it("accepts well-formed calls", () => {
     expect(ok("search_notes", { query: "  budget  report " })).toEqual({

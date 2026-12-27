@@ -7,6 +7,7 @@ export const MAX_MARKDOWN_CHARS = 200_000;
 
 export type ParsedTool =
   | { name: "search_notes"; query: string }
+  | { name: "search_help"; query: string }
   | { name: "read_note"; id: string }
   | {
       name: "edit_note";
@@ -64,6 +65,16 @@ export function validateToolCall(call: ToolCall): Validation {
           name: "search_notes",
           query: oneLine(query).slice(0, MAX_QUERY_CHARS),
         },
+      };
+    }
+
+    case "search_help": {
+      const query = str(args, "query");
+      const clean = query === undefined ? "" : oneLine(query);
+      if (!clean) return fail("search_help needs a text 'query'.");
+      return {
+        ok: true,
+        tool: { name: "search_help", query: clean.slice(0, MAX_QUERY_CHARS) },
       };
     }
 
@@ -126,7 +137,7 @@ export function validateToolCall(call: ToolCall): Validation {
 
     default:
       return fail(
-        `There is no tool called '${oneLine(call.name).slice(0, 40)}'. Use search_notes, read_note, edit_note or create_note.`,
+        `There is no tool called '${oneLine(call.name).slice(0, 40)}'. Use search_notes, search_help, read_note, edit_note or create_note.`,
       );
   }
 }

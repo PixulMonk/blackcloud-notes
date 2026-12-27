@@ -37,7 +37,7 @@ export const localAiFaq: FaqItem[] = [
     a: "Yes. Language models can say things that aren't true, and a search can miss a note that matters. If the assistant says nothing matches, that can be right or a miss. Check anything important against your notes.",
   },
   {
-    q: "Does this work on my phone or tablet?",
+    q: "Does this work on my phone, tablet or iPad?",
     a: "No. It needs Ollama running on the same device as your browser, and Ollama isn't available for phones and tablets. A phone also can't reach Ollama on your computer, because this site only allows Ollama on the same device. Your notes still work on every device. Only the AI features are limited to computers with Ollama.",
   },
   {

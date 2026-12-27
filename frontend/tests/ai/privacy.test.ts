@@ -377,7 +377,7 @@ describe("tools stay encrypted end to end", () => {
       },
       editor: null,
       includeNote: false,
-      tools: true,
+      tools: "all",
       provider,
     });
     await vi.waitFor(() =>

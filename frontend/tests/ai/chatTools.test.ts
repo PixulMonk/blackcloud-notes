@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sendChatMessage, stopChat } from "@/lib/ai/chatRunner";
+import type { ToolMode } from "@/lib/ai/tools/types";
 import { getAiActions, useAiStore } from "@/store/useAiStore";
 import { DEFAULT_AI_SETTINGS } from "@/store/useAiSettingsStore";
 import { getVaultActions } from "@/store/useVaultStore";
@@ -46,13 +47,13 @@ async function setup(
   });
   cleanup = fake.destroy;
   const { provider, requests } = scriptedProvider(steps);
-  const send = (text: string, tools = true) =>
+  const send = (text: string, tools: ToolMode | "none" = "all") =>
     sendChatMessage({
       text,
       settings,
       editor: fake.currentEditor(),
       includeNote: false,
-      tools,
+      tools: tools === "none" ? undefined : tools,
       provider,
       host: fake.host,
     });
@@ -70,6 +71,7 @@ describe("tools in the conversation", () => {
     await send("hello");
     expect(requests[0].tools?.map((t) => t.name)).toEqual([
       "search_notes",
+      "search_help",
       "read_note",
       "edit_note",
       "create_note",
@@ -82,7 +84,7 @@ describe("tools in the conversation", () => {
 
   it("sends no tools when they aren't switched on", async () => {
     const { send, requests } = await setup([{ content: "hi" }]);
-    await send("hello", false);
+    await send("hello", "none");
     expect(requests[0].tools).toBeUndefined();
     expect(requests[0].messages[0].content).not.toContain("tool-result");
   });

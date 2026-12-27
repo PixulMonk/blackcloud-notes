@@ -49,8 +49,14 @@ export interface NoteHost {
   flushOpenNote(): Promise<void>;
 }
 
+// Which tools the model may use. "help" is only the lookup of BlackCloud's own
+// help pages: it can't see or change a single note. "all" adds the note tools.
+export type ToolMode = "help" | "all";
+
 export interface ToolContext {
   host: NoteHost;
+  // The model is only offered these tools, and calls to any other are refused.
+  mode: ToolMode;
   // Used by search_notes to embed the question and the notes.
   provider: LlmProvider;
   askBeforeRead: boolean;

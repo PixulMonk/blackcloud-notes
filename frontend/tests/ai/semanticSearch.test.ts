@@ -2,7 +2,8 @@ import { vi } from "vitest";
 
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { clearNoteIndex } from "@/lib/ai/rag/noteIndex";
-import { keepRelevant, semanticSearch } from "@/lib/ai/rag/semanticSearch";
+import { keepRelevant } from "@/lib/ai/rag/relevance";
+import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
 import { executeTool } from "@/lib/ai/tools/execute";
 import { makeFakeHost, doc } from "./fakeHost";
 
@@ -156,6 +157,7 @@ describe("search_notes tool", () => {
       {
         host,
         provider,
+        mode: "all",
         askBeforeRead: false,
         numCtx: 16384,
         signal: new AbortController().signal,

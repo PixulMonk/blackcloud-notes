@@ -4,7 +4,9 @@ import { mrr, ndcg, recallAtk, keywordCoverage } from "./metrics";
 
 export async function evalRetrieval(
   retriever: Retriever,
-  notes: Note[],
+  // Only the id and text are used, so anything searchable (notes, help
+  // entries) can be evaluated.
+  notes: Array<Pick<Note, "id" | "markdown">>,
   queries: Query[],
   k: number,
 ): Promise<EvalResult> {

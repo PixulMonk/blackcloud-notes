@@ -10,7 +10,7 @@ import { LlmError } from "@/lib/ai/errors";
 import { resolveScope, scopeToMarkdown } from "@/lib/ai/markdown";
 import { collectReply } from "@/lib/ai/stream";
 import { runToolLoop, type LoopUi } from "@/lib/ai/tools/loop";
-import type { NoteHost, ToolOutcome } from "@/lib/ai/tools/types";
+import type { NoteHost, ToolMode, ToolOutcome } from "@/lib/ai/tools/types";
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { getAiActions, useAiStore } from "@/store/useAiStore";
 import type { AiSettings } from "@/types/ai.types";
@@ -21,9 +21,11 @@ export interface SendOptions {
   // The open note, if any, and whether the user asked to share it.
   editor: Editor | null;
   includeNote: boolean;
-  // Let the model search, read, edit and create notes (each write still needs
-  // the user's approval). The caller has checked that the model supports it.
-  tools?: boolean;
+  // Let the model use tools. "help" is only the lookup of BlackCloud's help
+  // pages; "all" adds searching, reading, editing and creating notes (each
+  // write still needs the user's approval). The caller has checked that the
+  // model supports tools.
+  tools?: ToolMode;
   // Called as soon as the message has been added to the conversation, before
   // the reply arrives, so the caller can clear its input box.
   onAccepted?: () => void;
@@ -48,6 +50,7 @@ function noteContextFor(editor: Editor | null): NoteContext | undefined {
 
 const RUNNING_LABELS: Record<string, string> = {
   search_notes: "Searching your notes…",
+  search_help: "Checking the help pages…",
   read_note: "Reading a note…",
   edit_note: "Preparing an edit…",
   create_note: "Preparing a new note…",
@@ -144,6 +147,7 @@ export async function sendChatMessage(options: SendOptions): Promise<boolean> {
       note: includeNote ? noteContextFor(editor) : undefined,
       numCtx: settings.numCtx,
       toolsNonce,
+      toolsMode: options.tools,
     });
   } catch (error) {
     actions.setNotice(
@@ -203,6 +207,7 @@ export async function sendChatMessage(options: SendOptions): Promise<boolean> {
         ctx: {
           host,
           provider,
+          mode: options.tools,
           askBeforeRead: settings.askBeforeRead,
           numCtx: settings.numCtx,
           signal,

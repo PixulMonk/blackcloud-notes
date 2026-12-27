@@ -338,6 +338,7 @@ describe("tools in the panel", () => {
       expect(document.querySelector("[id=chat-include-note]")).toBeTruthy(),
     );
     expect(screen.queryByLabelText(/search and edit my notes/)).toBeNull();
+    expect(screen.getByText(/can't look things up/)).toBeTruthy();
     unmount();
 
     clearCapabilityCache();
@@ -345,9 +346,10 @@ describe("tools in the panel", () => {
     open();
     const toggle = await screen.findByLabelText(/search and edit my notes/);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText(/can't look things up/)).toBeNull();
   });
 
-  it("sends no tools until the user switches them on", async () => {
+  it("only sends the help tool until the user switches notes on", async () => {
     const fetchMock = ollamaWith(["tools"], reply("ok"));
     open();
     await screen.findByLabelText(/search and edit my notes/);
@@ -355,9 +357,10 @@ describe("tools in the panel", () => {
     type("hello");
     send();
     await screen.findByText("ok");
-    expect(
-      JSON.parse(String(chatCalls(fetchMock)[0][1]?.body)).tools,
-    ).toBeUndefined();
+    const helpNames = JSON.parse(
+      String(chatCalls(fetchMock)[0][1]?.body),
+    ).tools.map((t: { function: { name: string } }) => t.function.name);
+    expect(helpNames).toEqual(["search_help"]);
 
     fireEvent.click(screen.getByLabelText(/search and edit my notes/));
     type("again");
@@ -368,6 +371,7 @@ describe("tools in the panel", () => {
     ).tools.map((t: { function: { name: string } }) => t.function.name);
     expect(names).toEqual([
       "search_notes",
+      "search_help",
       "read_note",
       "edit_note",
       "create_note",

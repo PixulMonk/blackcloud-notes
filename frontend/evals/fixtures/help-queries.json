@@ -277,7 +277,7 @@
     "type": "paraphrase",
     "query": "can I use the AI on my iPad?",
     "relevant": {
-      "Does this work on my phone or tablet?": 3
+      "Does this work on my phone, tablet or iPad?": 3
     },
     "keywords": [
       "Ollama"

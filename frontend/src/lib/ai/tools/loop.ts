@@ -5,7 +5,7 @@ import { estimateTokens } from "@/lib/ai/tokens";
 import {
   MAX_CALLS_PER_ROUND,
   MAX_TOOL_ROUNDS,
-  TOOL_SPECS,
+  toolSpecsFor,
 } from "@/lib/ai/tools/definitions";
 import { executeTool } from "@/lib/ai/tools/execute";
 import type { ToolContext, ToolOutcome } from "@/lib/ai/tools/types";
@@ -67,7 +67,7 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
     const replyId = ui.startReply();
     const reply = await collectReply(
       provider,
-      { model, numCtx, messages, tools: TOOL_SPECS, signal },
+      { model, numCtx, messages, tools: toolSpecsFor(ctx.mode), signal },
       (delta) => {
         if (!signal.aborted) ui.updateReply(replyId, delta);
       },

@@ -1,4 +1,5 @@
 import { LlmError } from "@/lib/ai/errors";
+import { isToolAllowed } from "@/lib/ai/tools/definitions";
 import { parseModelMarkdown } from "@/lib/ai/markdown";
 import { hasRemovals, type SanitizeReport } from "@/lib/ai/sanitize";
 import {
@@ -12,6 +13,7 @@ import type {
   ToolContext,
   ToolOutcome,
 } from "@/lib/ai/tools/types";
+import { searchHelp } from "@/lib/ai/rag/helpSearch";
 import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
 import { validateToolCall, type ParsedTool } from "@/lib/ai/tools/validate";
 import { createNote, prepareEdit } from "@/lib/ai/tools/writes";
@@ -59,6 +61,15 @@ export async function executeTool(
 ): Promise<ToolOutcome> {
   const checked = validateToolCall(call);
   if (!checked.ok) return errorOutcome("Couldn't use a tool", checked.error);
+
+  // The model was only offered some tools, but it can still ask for any name,
+  // so refuse the rest here.
+  if (!isToolAllowed(ctx.mode, checked.tool.name)) {
+    return errorOutcome(
+      "That tool isn't available",
+      `The tool '${checked.tool.name}' isn't available in this chat. Don't try it again. If the user wants you to work with their notes, tell them they can switch that on above the message box.`,
+    );
+  }
 
   try {
     return await run(ctx, checked.tool);
@@ -115,6 +126,33 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
       const note =
         titlesOnly && tool.query ? "\n(Only titles could be searched.)" : "";
       return outcome("done", label, `${lines.join("\n")}${more}${note}`);
+    }
+
+    case "search_help": {
+      // Public help text, not the user's notes, so there is nothing to ask about.
+      let hits;
+      try {
+        hits = await searchHelp(ctx.provider, tool.query);
+      } catch {
+        if (ctx.signal.aborted) throw new LlmError("aborted");
+        return outcome(
+          "error",
+          "Couldn't search the help pages",
+          "Error: The help pages couldn't be searched right now. Tell the user you can't check them, and don't guess.",
+        );
+      }
+      const label = `Looked up the help pages · ${hits.length} found`;
+      if (!hits.length) {
+        return outcome(
+          "done",
+          label,
+          "No help entry matched. The help pages don't cover this, so say so.",
+        );
+      }
+      const lines = hits.map(
+        (h, i) => `${i + 1}. question: ${h.question}\n   answer: ${h.answer}`,
+      );
+      return outcome("done", label, lines.join("\n"));
     }
 
     case "read_note": {

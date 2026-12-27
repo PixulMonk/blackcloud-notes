@@ -142,7 +142,7 @@ export default function AiChatPanel() {
   const approval = usePendingApproval();
   const { setIncludeNote, setUseTools, resolveApproval, clear } =
     useAiActions();
-  const { closeChat, openSettings } = useAppStoreActions();
+  const { closeChat, openSettings, setActiveView } = useAppStoreActions();
   const editor = useEditorRefStore((s) => s.editor);
 
   const [draft, setDraft] = useState("");
@@ -154,10 +154,13 @@ export default function AiChatPanel() {
 
   // Tools are offered only for models that say they support them. This asks
   // Ollama about the model; it sends no note text.
-  const [toolsAvailable, setToolsAvailable] = useState(false);
+  const [toolsInfo, setToolsInfo] = useState<"unknown" | "yes" | "no">(
+    "unknown",
+  );
+  const toolsAvailable = toolsInfo === "yes";
   useEffect(() => {
     let current = true;
-    setToolsAvailable(false);
+    setToolsInfo("unknown");
     if (!settings.model || !checkEndpoint(settings.endpoint).ok) return;
     (async () => {
       try {
@@ -168,7 +171,7 @@ export default function AiChatPanel() {
           settings.endpoint,
           settings.model,
         );
-        if (current) setToolsAvailable(supportsTools(info));
+        if (current) setToolsInfo(supportsTools(info) ? "yes" : "no");
       } catch {
         // Unknown capabilities: leave tools off.
       }
@@ -192,7 +195,8 @@ export default function AiChatPanel() {
       settings,
       editor,
       includeNote: includeNote && !!editor,
-      tools: useTools && toolsAvailable,
+      // Without the notes switch, the model can still look up the help pages.
+      tools: toolsAvailable ? (useTools ? "all" : "help") : undefined,
       // Clear the box right away, not when the reply finishes.
       onAccepted: () => setDraft(""),
     });
@@ -308,6 +312,24 @@ export default function AiChatPanel() {
             Include the open note (or your selection)
           </Label>
         </div>
+
+        {toolsInfo === "no" && (
+          <p className="text-xs text-muted-foreground">
+            This model can chat, but it can't look things up. For questions
+            about BlackCloud, see{" "}
+            <button
+              type="button"
+              className="underline hover:text-foreground"
+              onClick={() => {
+                setActiveView({ type: "support" });
+                closeChat();
+              }}
+            >
+              Help &amp; Support
+            </button>
+            .
+          </p>
+        )}
 
         {toolsAvailable && (
           <div className="flex items-center gap-2">

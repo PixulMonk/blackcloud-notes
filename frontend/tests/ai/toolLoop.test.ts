@@ -7,7 +7,11 @@ import {
   MAX_TOOL_ROUNDS,
 } from "@/lib/ai/tools/definitions";
 import { runToolLoop, wrapToolResult, type LoopUi } from "@/lib/ai/tools/loop";
-import type { ApprovalDraft, ToolOutcome } from "@/lib/ai/tools/types";
+import type {
+  ApprovalDraft,
+  ToolMode,
+  ToolOutcome,
+} from "@/lib/ai/tools/types";
 import type { ChatMessage } from "@/lib/ai/provider/types";
 import {
   call,
@@ -43,6 +47,7 @@ async function setup(
   options: {
     open?: string;
     askBeforeRead?: boolean;
+    mode?: ToolMode;
     approve?: (draft: ApprovalDraft) => boolean | Promise<boolean>;
     numCtx?: number;
     repeatLast?: boolean;
@@ -119,6 +124,7 @@ async function setup(
       ctx: {
         host: fake.host,
         provider,
+        mode: options.mode ?? "all",
         askBeforeRead: options.askBeforeRead ?? false,
         numCtx: options.numCtx ?? 16384,
         signal,
@@ -134,6 +140,30 @@ async function setup(
 
 const toolMessages = (messages: ChatMessage[]) =>
   messages.filter((m) => m.role === "tool");
+
+describe("help-only mode", () => {
+  it("offers only search_help and refuses note tools without touching notes", async () => {
+    const t = await setup(
+      [
+        { toolCalls: [call("search_notes", { query: "groceries" })] },
+        { content: "done" },
+      ],
+      { mode: "help" },
+    );
+    expect(await t.run()).toBe("answered");
+    expect(
+      t.requests.every(
+        (r) =>
+          r.tools?.length === 1 && r.tools[0].name === "search_help",
+      ),
+    ).toBe(true);
+    expect(toolMessages(t.messages)[0].content).toContain(
+      "isn't available",
+    );
+    expect(t.approve).not.toHaveBeenCalled();
+    expect(t.fake.calls.fetchAllCiphers).not.toHaveBeenCalled();
+  });
+});
 
 describe("reading and searching", () => {
   it("runs search then read, feeds results back as data, and ends with an answer", async () => {
@@ -155,7 +185,7 @@ describe("reading and searching", () => {
       expect(m.content.endsWith(`</tool-result-${NONCE}>`)).toBe(true);
     }
     // The model saw the tool call it made, and the tool definitions each time.
-    expect(t.requests.every((r) => r.tools?.length === 4)).toBe(true);
+    expect(t.requests.every((r) => r.tools?.length === 5)).toBe(true);
     expect(
       t.messages.filter((m) => m.role === "assistant" && m.toolCalls),
     ).toHaveLength(2);
