@@ -3,8 +3,9 @@ import { retrieveTopChunks } from "@/lib/ai/rag/vector";
 import type { IndexableNote, Retriever } from "@/lib/ai/rag/types";
 import { chunkForEmbedding } from "./chunk";
 
-// Embeds every note once (the slow part), then returns the search function,
-// which only has to embed the question. Prototype: whole notes, in memory.
+// Splits every note into chunks and embeds them once (the slow part), then
+// returns the search function, which only has to embed the question. It ranks
+// chunks, then keeps each note's best one, so it returns note ids. In memory.
 export async function makeVectorRetriever(
   notes: IndexableNote[],
   provider: LlmProvider,
