@@ -28,11 +28,7 @@ function getHelpRetriever(
 ): Promise<ScoredRetriever> {
   if (cached?.model === model) return cached.retriever;
 
-  const retriever = makeScoredVectorRetriever(
-    helpDocuments(),
-    provider,
-    model,
-  );
+  const retriever = makeScoredVectorRetriever(helpDocuments(), provider, model);
   cached = { model, retriever };
   retriever.catch(() => {
     if (cached?.retriever === retriever) cached = null;

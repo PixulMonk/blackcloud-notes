@@ -14,6 +14,16 @@ import type { NoteHost } from "@/lib/ai/tools/types";
 // The most notes the model can get back, before the score cutoffs trim them.
 const SEMANTIC_RESULTS = 5;
 
+// A snippet is the start of the best-matching chunk, kept short so five
+// results don't fill the model's context.
+const SNIPPET_CHARS = 300;
+
+export function makeSnippet(chunk: string | undefined): string {
+  const text = (chunk ?? "").replace(/\s+/g, " ").trim();
+  if (text.length <= SNIPPET_CHARS) return text;
+  return `${text.slice(0, SNIPPET_CHARS).trimEnd()}…`;
+}
+
 export interface SemanticSearchResult extends SearchResult {
   // False when embeddings were unavailable and the keyword search answered.
   semantic: boolean;
@@ -37,10 +47,17 @@ export async function semanticSearch(
   try {
     const retriever = await getNoteRetriever(host, provider, EMBED_MODEL);
     const scored = keepRelevant(await retriever(query, SEMANTIC_RESULTS));
-    const hits = scored.flatMap(({ id }): SearchHit[] => {
+    const hits = scored.flatMap(({ id, chunk }): SearchHit[] => {
       const file = findFile(host, id);
       return file
-        ? [{ id, title: file.node.title, path: file.path, snippet: "" }]
+        ? [
+            {
+              id,
+              title: file.node.title,
+              path: file.path,
+              snippet: makeSnippet(chunk),
+            },
+          ]
         : [];
     });
     return { hits, total: hits.length, titlesOnly: false, semantic: true };

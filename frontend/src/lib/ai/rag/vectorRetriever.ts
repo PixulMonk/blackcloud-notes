@@ -32,6 +32,7 @@ export async function makeScoredVectorRetriever(
   const entries = notes.flatMap((note) =>
     chunkForEmbedding(note.markdown).map((text) => ({
       noteId: note.id,
+      chunk: text,
       text: `${prefixes.document}${note.title}\n${text}`,
     })),
   );
@@ -43,6 +44,7 @@ export async function makeScoredVectorRetriever(
 
   const index = entries.map((en, i) => ({
     id: en.noteId,
+    chunk: en.chunk,
     embedding: vectors[i],
   }));
 
@@ -57,7 +59,7 @@ export async function makeScoredVectorRetriever(
       (hit) => {
         if (seenIds.has(hit.id)) return [];
         seenIds.add(hit.id);
-        return [{ id: hit.id, score: hit.score }];
+        return [{ id: hit.id, score: hit.score, chunk: hit.chunk }];
       },
     );
 

@@ -17,8 +17,10 @@ export function treeFingerprint(host: NoteHost, model: string): string {
   return [model, ...lines].join("\n");
 }
 
-let cached: { fingerprint: string; retriever: Promise<ScoredRetriever> } | null =
-  null;
+let cached: {
+  fingerprint: string;
+  retriever: Promise<ScoredRetriever>;
+} | null = null;
 
 export function getNoteRetriever(
   host: NoteHost,

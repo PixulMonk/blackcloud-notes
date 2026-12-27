@@ -6,6 +6,8 @@ export type Retriever = (query: string, k: number) => Promise<string[]>;
 export interface ScoredNote {
   id: string;
   score: number;
+  // The text of the note's best-matching chunk, for showing why it matched.
+  chunk?: string;
 }
 export type ScoredRetriever = (
   query: string,

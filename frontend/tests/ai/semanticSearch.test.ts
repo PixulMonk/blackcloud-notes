@@ -4,7 +4,7 @@ import { LlmError } from "@/lib/ai/errors";
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { clearNoteIndex } from "@/lib/ai/rag/noteIndex";
 import { keepRelevant } from "@/lib/ai/rag/relevance";
-import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
+import { makeSnippet, semanticSearch } from "@/lib/ai/rag/semanticSearch";
 import { executeTool } from "@/lib/ai/tools/execute";
 import { makeFakeHost, doc } from "./fakeHost";
 
@@ -55,6 +55,16 @@ describe("semanticSearch", () => {
 
     expect(result.semantic).toBe(true);
     expect(result.hits[0]).toMatchObject({ id: "n1", title: "Groceries" });
+  });
+
+  it("should give the best-matching chunk as the snippet", async () => {
+    const host = await hostWith({ notes });
+    const { provider } = makeProvider();
+
+    const result = await semanticSearch(host, provider, "dairy products");
+
+    expect(result.hits[0].snippet).toContain("milk");
+    expect(result.hits[0].snippet).not.toContain("search_document");
   });
 
   it("should return the folder path of each hit", async () => {
@@ -188,6 +198,8 @@ describe("search_notes tool", () => {
     expect(outcome.status).toBe("done");
     expect(outcome.text).toContain("id: n1");
     expect(outcome.label).not.toContain("keyword");
+    expect(outcome.text).toContain("snippet: ");
+    expect(outcome.text).toContain("milk");
   });
 
   it("should tell the model when no note is relevant", async () => {
@@ -216,5 +228,22 @@ describe("search_notes tool", () => {
 
     expect(outcome.status).toBe("done");
     expect(outcome.label).toContain("ollama pull nomic-embed-text");
+  });
+});
+
+describe("makeSnippet", () => {
+  it("should collapse whitespace and leave short text alone", () => {
+    expect(makeSnippet("  milk\n\n  eggs ")).toBe("milk eggs");
+  });
+
+  it("should cut long text and mark the cut", () => {
+    const snippet = makeSnippet("word ".repeat(200));
+
+    expect(snippet.length).toBeLessThanOrEqual(301);
+    expect(snippet.endsWith("…")).toBe(true);
+  });
+
+  it("should be empty when there is no chunk", () => {
+    expect(makeSnippet(undefined)).toBe("");
   });
 });
