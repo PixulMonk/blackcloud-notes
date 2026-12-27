@@ -25,6 +25,14 @@ export const localAiFaq: FaqItem[] = [
     a: "Text inside a note can try to steer an AI, with lines like \"ignore your instructions and…\". We tell the model that notes are data, and we filter what it writes back. The real protection is that it can't write anything without your approval, so read what you're approving.",
   },
   {
+    q: "What does the assistant read when I let it search my notes?",
+    a: "To find notes by meaning, it reads all of your notes on your device and sends their text, in pieces, to Ollama on your computer. The result is kept only in your browser's memory. It's dropped when you lock your vault, log out or turn AI off, and rebuilt the next time you search (also after you change a note, so the first search can take a while if you have many notes). None of it goes to BlackCloud.",
+  },
+  {
+    q: "Can the AI be wrong?",
+    a: "Yes. Language models can say things that aren't true, and a search can miss a note that matters. If the assistant says nothing matches, that can be right or a miss. Check anything important against your notes.",
+  },
+  {
     q: "Does this work on my phone or tablet?",
     a: "No. It needs Ollama running on the same device as your browser, and Ollama isn't available for phones and tablets. A phone also can't reach Ollama on your computer, because this site only allows Ollama on the same device. Your notes still work on every device. Only the AI features are limited to computers with Ollama.",
   },

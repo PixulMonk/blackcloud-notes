@@ -48,7 +48,7 @@ Users must ensure they use a strong, unique master password and store it securel
 
 BlackCloud can use a language model that runs on the user's own computer through [Ollama](https://ollama.com). It is off by default and is configured in Settings > Advanced. This changes the picture in one important way, so it is worth being precise about it.
 
-**The data flow.** When the user summarizes, rewrites, or chats, the browser sends the text they chose (a selection, a note, or their chat) directly to the Ollama address in their settings, which is `http://localhost:11434` by default. The text is sent as plaintext, because the model has to read it. It does not go through the BlackCloud backend, and there is no cloud fallback. Anything the user accepts into a note is saved like any other edit: encrypted in the browser with the vault key before it is sent.
+**The data flow.** When the user summarizes, rewrites, or chats, the browser sends the text they chose (a selection, a note, or their chat) directly to the Ollama address in their settings. If they turn on note tools, searching their notes also sends the text of every note, in pieces, to Ollama so it can be embedded into a search index (see "The search index" below), which is `http://localhost:11434` by default. The text is sent as plaintext, because the model has to read it. It does not go through the BlackCloud backend, and there is no cloud fallback. Anything the user accepts into a note is saved like any other edit: encrypted in the browser with the vault key before it is sent.
 
 **What this protects against**
 
@@ -75,7 +75,9 @@ BlackCloud can use a language model that runs on the user's own computer through
 
 Prompt injection cannot be fully eliminated with today's models. What these measures do is keep a fooled model from doing anything the user has not seen and approved.
 
-**Not in scope:** cloud AI providers, embeddings or retrieval over the whole vault, server-side AI, and a desktop (Electron) build.
+**The search index.** When the assistant searches the user's notes, the browser decrypts them, cuts them into chunks, and asks Ollama (through the same single module) to turn each chunk into a vector. Searches then compare the question's vector with those. The vectors and chunk text live only in memory: they are not written to `localStorage`, IndexedDB or the server, and they are dropped on the same events that wipe the chat (vault lock, logout or user change, AI turned off). The cost is that the index is rebuilt after each unlock and, for now, after any change to a note. Saving it would mean encrypting it with the vault key, because embeddings can leak information about the text they came from. That is planned, not built. Notes in the index are the same notes the user could already search, but the first search reads all of them, not only the ones that match; the approval prompt says so. Search results are leads, not answers, and a similarity score cannot tell "this note has the answer" from "this note is about the topic", so the model is told to read a note before relying on it, and the chat reminds the user that AI can be wrong.
+
+**Not in scope:** cloud AI providers or cloud embeddings, saving the search index to disk or to the server, and server-side AI.
 
 ## Architecture
 
