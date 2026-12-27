@@ -1,6 +1,17 @@
 // A search over the user's notes: a question in, note ids out, best first.
 export type Retriever = (query: string, k: number) => Promise<string[]>;
 
+// The same search, but each note comes with its similarity score (higher is
+// more similar). Needed to decide which results are worth showing.
+export interface ScoredNote {
+  id: string;
+  score: number;
+}
+export type ScoredRetriever = (
+  query: string,
+  k: number,
+) => Promise<ScoredNote[]>;
+
 // The part of a note that retrieval needs. The eval's `Note` fits this.
 export interface IndexableNote {
   id: string;

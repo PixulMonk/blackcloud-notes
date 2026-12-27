@@ -1,7 +1,7 @@
 import { listFiles } from "../tools/noteAccess";
 import type { NoteHost } from "../tools/types";
-import { makeVectorRetriever } from "./vectorRetriever";
-import type { Retriever } from "./types";
+import { makeScoredVectorRetriever } from "./vectorRetriever";
+import type { ScoredRetriever } from "./types";
 import { loadIndexableNotes } from "./loadNotes";
 import type { LlmProvider } from "../provider/types";
 import { subscribeToVaultLock } from "@/store/useVaultStore";
@@ -15,14 +15,14 @@ export function treeFingerprint(host: NoteHost, model: string): string {
   return [model, ...lines].join("\n");
 }
 
-let cached: { fingerprint: string; retriever: Promise<Retriever> } | null =
+let cached: { fingerprint: string; retriever: Promise<ScoredRetriever> } | null =
   null;
 
 export function getNoteRetriever(
   host: NoteHost,
   provider: LlmProvider,
   model: string,
-): Promise<Retriever> {
+): Promise<ScoredRetriever> {
   const current = treeFingerprint(host, model);
 
   if (cached && cached.fingerprint === current) {
@@ -30,7 +30,7 @@ export function getNoteRetriever(
   }
 
   const retriever = loadIndexableNotes(host).then((notes) =>
-    makeVectorRetriever(notes, provider, model),
+    makeScoredVectorRetriever(notes, provider, model),
   );
 
   cached = {

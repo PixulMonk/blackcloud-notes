@@ -7,7 +7,7 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: "search_notes",
     description:
-      "Search the user's notes by title and text. Returns note ids, titles and short snippets. Use an empty query to list note titles.",
+      "Search the user's notes by meaning. Returns the most relevant note ids, titles and folders, best first. Results are leads, not answers: read a note before relying on it, and if no note contains what was asked, say so instead of guessing. Use an empty query to list note titles.",
     parameters: {
       type: "object",
       properties: {

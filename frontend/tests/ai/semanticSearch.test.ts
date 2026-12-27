@@ -2,7 +2,7 @@ import { vi } from "vitest";
 
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { clearNoteIndex } from "@/lib/ai/rag/noteIndex";
-import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
+import { keepRelevant, semanticSearch } from "@/lib/ai/rag/semanticSearch";
 import { executeTool } from "@/lib/ai/tools/execute";
 import { makeFakeHost, doc } from "./fakeHost";
 
@@ -10,6 +10,8 @@ import { makeFakeHost, doc } from "./fakeHost";
 // question and the note share no words, so only meaning can connect them.
 const vectorFor = (text: string): number[] => {
   const t = text.toLowerCase();
+  // Points away from every note, so no note is a plausible match.
+  if (/weather/.test(t)) return [-1, -1];
   if (/milk|dairy|eggs/.test(t)) return [1, 0];
   if (/idea|invention/.test(t)) return [0, 1];
   return [0.5, 0.5];
@@ -89,6 +91,59 @@ describe("semanticSearch", () => {
   });
 });
 
+describe("keepRelevant", () => {
+  const hits = [
+    { id: "a", score: 0.8 },
+    { id: "b", score: 0.75 },
+    { id: "c", score: 0.6 },
+  ];
+
+  it("should keep only results within the margin of the best", () => {
+    expect(keepRelevant(hits, 0.5, 0.1).map((h) => h.id)).toEqual(["a", "b"]);
+  });
+
+  it("should always keep the best result when it is strong enough", () => {
+    expect(keepRelevant(hits, 0.5, 0).map((h) => h.id)).toEqual(["a"]);
+  });
+
+  it("should return nothing when even the best result is below the floor", () => {
+    expect(keepRelevant(hits, 0.9, 0.1)).toEqual([]);
+  });
+
+  it("should keep a result exactly at the floor", () => {
+    expect(keepRelevant([{ id: "a", score: 0.55 }], 0.55, 0.08)).toHaveLength(
+      1,
+    );
+  });
+
+  it("should return nothing for no results", () => {
+    expect(keepRelevant([])).toEqual([]);
+  });
+});
+
+describe("semanticSearch cutoffs", () => {
+  it("should return no notes for a question about nothing in the vault", async () => {
+    const host = await hostWith({ notes });
+    const { provider } = makeProvider();
+
+    const result = await semanticSearch(host, provider, "weather forecast");
+
+    expect(result.semantic).toBe(true);
+    expect(result.hits).toEqual([]);
+    expect(result.total).toBe(0);
+  });
+
+  it("should drop weaker notes that sit far below the best match", async () => {
+    const host = await hostWith({ notes });
+    const { provider } = makeProvider();
+
+    const result = await semanticSearch(host, provider, "dairy products");
+
+    // The ideas note is a poor match for this question, so it is left out.
+    expect(result.hits.map((h) => h.id)).toEqual(["n1"]);
+  });
+});
+
 describe("search_notes tool", () => {
   const call = (query: string) => ({
     name: "search_notes",
@@ -118,6 +173,15 @@ describe("search_notes tool", () => {
     expect(outcome.status).toBe("done");
     expect(outcome.text).toContain("id: n1");
     expect(outcome.label).not.toContain("keyword");
+  });
+
+  it("should tell the model when no note is relevant", async () => {
+    const { provider } = makeProvider();
+
+    const outcome = await run(provider, "weather forecast");
+
+    expect(outcome.status).toBe("done");
+    expect(outcome.text).toBe("No notes matched.");
   });
 
   it("should say in the label when it used keyword search", async () => {
