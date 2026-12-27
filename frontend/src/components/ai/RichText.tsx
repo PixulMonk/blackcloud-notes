@@ -6,7 +6,10 @@ import { parseModelMarkdown } from "@/lib/ai/markdown";
 
 // Shows a model's Markdown reply as formatted text. The reply goes through
 // the same allowlist as anything inserted into a note, so there are no
-// images, embeds, scripts or unsafe links to render.
+// images, embeds, scripts or unsafe links to render. Colours come from the
+// active theme (see .ai-prose in index.css), not from prose-invert: only the
+// default dark theme sets the .dark class, so the other dark themes would
+// otherwise get Typography's light-mode grays.
 function RichText({ markdown }: { markdown: string }) {
   const element = useMemo<ReactNode>(() => {
     try {
@@ -28,7 +31,7 @@ function RichText({ markdown }: { markdown: string }) {
     );
   }
   return (
-    <div className="prose prose-sm dark:prose-invert max-w-none break-words">
+    <div className="prose prose-sm ai-prose max-w-none break-words">
       {element}
     </div>
   );
