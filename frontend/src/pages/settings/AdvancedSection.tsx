@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { confirm } from "@/components/dialog/ConfirmDialog";
+import { listChatModels } from "@/lib/ai/capabilities";
 import { checkEndpoint } from "@/lib/ai/endpoint";
 import {
   describeDiagnosis,
@@ -121,9 +122,10 @@ export default function AdvancedSection() {
       setDiagnosis(describeDiagnosis(result));
 
       if (result.status === "ok") {
-        const list = await createOllamaProvider(
+        const list = await listChatModels(
+          createOllamaProvider(endpointCheck.origin),
           endpointCheck.origin,
-        ).listModels();
+        );
         if (run !== testRun.current) return;
         setModels(list);
         if (list.length === 0) {
