@@ -77,7 +77,7 @@ export default function AdvancedSection() {
       const ok = await confirm({
         title: "Use AI on this device",
         message:
-          "When you use an AI feature, the text you choose (a selection, a whole note, or your chat) is sent to Ollama at the address below, unencrypted. With the default address that's a program on this computer, and BlackCloud's servers never receive it. Anything on your computer that can read Ollama's traffic or logs could see it.",
+          "When you use an AI feature, the text you choose (a selection, a whole note, or your chat) is sent to Ollama at the address below, unencrypted. With the default address that's a program on this computer, and BlackCloud's servers never receive it. Anything on your computer that can read Ollama's traffic or logs could see it. The AI models are made by other companies, not BlackCloud, and you download them separately.",
         yesText: "Turn on",
         noText: "Cancel",
       });

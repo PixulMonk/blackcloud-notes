@@ -9,6 +9,10 @@ export const localAiFaq: FaqItem[] = [
     a: "No. The text goes from your browser straight to Ollama on your own computer. It doesn't pass through our servers. It isn't encrypted on the way, because Ollama has to read it, so anything else that can watch your computer's traffic or Ollama's logs could see it too.",
   },
   {
+    q: "Who makes the AI? Does BlackCloud train it on my notes?",
+    a: "BlackCloud doesn't make or train any AI model. The models you can use are made by other companies and communities, and you download them yourself through Ollama. Each one has its own terms. Using a model doesn't change it, and BlackCloud never sees your notes, so there's nothing to train on. Like any AI, it can be wrong, so check anything important.",
+  },
+  {
     q: "Is the AI's writing encrypted when it's saved?",
     a: "Yes. If you accept something into a note, it's saved like anything else you write: encrypted on your device before it's sent to us.",
   },

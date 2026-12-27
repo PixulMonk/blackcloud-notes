@@ -156,6 +156,7 @@ describe("Local AI questions", () => {
     expect(localAiFaq.map((i) => i.q)).toEqual(
       expect.arrayContaining([
         "Does BlackCloud see what I send to the AI?",
+        "Who makes the AI? Does BlackCloud train it on my notes?",
         "Is the AI's writing encrypted when it's saved?",
         "Is my chat saved?",
         "Can the AI change my notes without asking?",
@@ -170,6 +171,13 @@ describe("Local AI questions", () => {
     )!.a;
     expect(answer).toContain("isn't encrypted on the way");
     expect(answer).toContain("our servers");
+  });
+
+  it("say BlackCloud doesn't make or train the models", () => {
+    const answer = localAiFaq.find((i) => i.q.startsWith("Who makes"))!.a;
+    expect(answer).toContain("doesn't make or train any AI model");
+    expect(answer).toContain("other companies");
+    expect(answer).toContain("can be wrong");
   });
 
   it("don't use 'zero-knowledge' or overclaim", () => {
