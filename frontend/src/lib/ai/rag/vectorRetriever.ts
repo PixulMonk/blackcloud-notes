@@ -13,7 +13,7 @@ export async function makeVectorRetriever(
   const entries = notes.flatMap((note) =>
     chunkForEmbedding(note.markdown).map((text) => ({
       noteId: note.id,
-      text: `${note.title}\n${text}`,
+      text: `search_document:${note.title}\n${text}`,
     })),
   );
 
@@ -28,7 +28,9 @@ export async function makeVectorRetriever(
   }));
 
   return async (query, k) => {
-    const [queryVector] = await provider.embed(model, [query]);
+    const [queryVector] = await provider.embed(model, [
+      `search_query: ${query}`,
+    ]);
     const seenIds = new Set<string>();
 
     const result = retrieveTopChunks(queryVector, index, index.length).flatMap(
