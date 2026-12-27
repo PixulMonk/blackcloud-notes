@@ -349,6 +349,23 @@ describe("tools in the panel", () => {
     expect(screen.queryByText(/can't look things up/)).toBeNull();
   });
 
+  it("lists the notes an answer was based on", async () => {
+    open();
+    getAiActions().addTurn({
+      id: "s1",
+      role: "assistant",
+      content: "",
+      sources: [
+        { nodeId: "n1", title: "Groceries" },
+        { nodeId: "n2", title: "Ideas" },
+      ],
+    });
+
+    expect(await screen.findByText("Sources")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Groceries" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ideas" })).toBeTruthy();
+  });
+
   it("only sends the help tool until the user switches notes on", async () => {
     const fetchMock = ollamaWith(["tools"], reply("ok"));
     open();

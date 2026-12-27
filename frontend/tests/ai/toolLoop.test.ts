@@ -83,6 +83,7 @@ async function setup(
     removed: [] as string[],
     activities: [] as Array<{ name: string; outcome?: ToolOutcome }>,
     said: [] as string[],
+    sources: [] as Array<{ nodeId: string; title: string }>,
   };
   let n = 0;
   const ui: LoopUi = {
@@ -105,6 +106,7 @@ async function setup(
       log.activities[Number(id.slice(1))].outcome = outcome;
     },
     say: (text) => log.said.push(text),
+    addSources: (sources) => log.sources.push(...sources),
   };
 
   const controller = new AbortController();
@@ -159,6 +161,40 @@ describe("help-only mode", () => {
     expect(toolMessages(t.messages)[0].content).toContain("isn't available");
     expect(t.approve).not.toHaveBeenCalled();
     expect(t.fake.calls.fetchAllCiphers).not.toHaveBeenCalled();
+  });
+});
+
+describe("sources", () => {
+  it("lists each note it read once, after the answer", async () => {
+    const t = await setup([
+      { toolCalls: [call("search_notes", { query: "groceries" })] },
+      { toolCalls: [call("read_note", { id: "n1" })] },
+      { toolCalls: [call("read_note", { id: "n1" })] },
+      { content: "You need milk and eggs." },
+    ]);
+    expect(await t.run()).toBe("answered");
+    expect(t.log.sources).toEqual([{ nodeId: "n1", title: "Groceries" }]);
+  });
+
+  it("lists no sources when nothing was read", async () => {
+    const t = await setup([
+      { toolCalls: [call("search_notes", { query: "groceries" })] },
+      { content: "Found something, not read." },
+    ]);
+    expect(await t.run()).toBe("answered");
+    expect(t.log.sources).toEqual([]);
+  });
+
+  it("doesn't count a read the user declined", async () => {
+    const t = await setup(
+      [
+        { toolCalls: [call("read_note", { id: "n2" })] },
+        { content: "I couldn't read it." },
+      ],
+      { askBeforeRead: true, approve: () => false },
+    );
+    expect(await t.run()).toBe("answered");
+    expect(t.log.sources).toEqual([]);
   });
 });
 

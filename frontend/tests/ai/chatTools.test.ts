@@ -123,6 +123,11 @@ describe("tools in the conversation", () => {
       "tool:done:Searched for “milk” · 1 found (keyword)",
       "tool:done:Read “Groceries”",
       "assistant:You need milk and eggs.",
+      // Added by the app after the answer, from the notes it read.
+      "assistant:",
+    ]);
+    expect(state().messages.at(-1)?.sources).toEqual([
+      { nodeId: "n1", title: "Groceries" },
     ]);
     expect(state().busy).toBe(false);
     expect(state().messages.some((m) => m.pending)).toBe(false);

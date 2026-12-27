@@ -66,6 +66,31 @@ function Turn({ turn }: { turn: ChatTurn }) {
     );
   }
 
+  if (turn.sources?.length) {
+    return (
+      <div className="mr-4 text-xs text-muted-foreground">
+        <p className="mb-1">Sources</p>
+        <ul className="space-y-0.5">
+          {turn.sources.map((source) => (
+            <li key={source.nodeId}>
+              <button
+                type="button"
+                className="text-left underline hover:text-foreground break-words"
+                onClick={async () => {
+                  const { createAppNoteHost } =
+                    await import("@/lib/ai/tools/appHost");
+                  createAppNoteHost().openNode(source.nodeId);
+                }}
+              >
+                {source.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   if (turn.role === "user") {
     return (
       <div className="ml-8 self-end rounded-lg bg-primary/10 px-3 py-2 text-sm whitespace-pre-wrap break-words">

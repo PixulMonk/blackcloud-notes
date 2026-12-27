@@ -26,6 +26,14 @@ export interface ToolOutcome {
   label: string;
   status: "done" | "denied" | "error";
   openNodeId?: string;
+  // Set when the model read this note, so the answer can list it as a source.
+  source?: SourceNote;
+}
+
+// A note the assistant read while answering.
+export interface SourceNote {
+  nodeId: string;
+  title: string;
 }
 
 // Everything the tools need from the app, behind one interface so the logic

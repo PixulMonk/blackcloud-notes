@@ -90,6 +90,25 @@ describe("buildChatMessages", () => {
     ).toThrow(ActionBlockedError);
   });
 
+  it("never sends a sources list back to the model", () => {
+    const { messages } = buildChatMessages({
+      history: [
+        turn("user", "what is in my groceries note?"),
+        turn("assistant", "Milk and eggs."),
+        { ...turn("assistant", ""), sources: [{ nodeId: "n1", title: "G" }] },
+        turn("user", "thanks"),
+      ],
+      numCtx: 8192,
+    });
+
+    expect(messages.map((m) => m.role)).toEqual([
+      "system",
+      "user",
+      "assistant",
+      "user",
+    ]);
+  });
+
   describe("sharing a note", () => {
     it("wraps it in a random delimiter and says it is data", () => {
       const { messages } = buildChatMessages({

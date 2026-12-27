@@ -24,6 +24,9 @@ export interface ChatTurn {
   error?: string;
   pending?: boolean;
   stopped?: boolean;
+  // Notes the assistant read for this answer. Written by the app, never by the
+  // model, and never sent back to it.
+  sources?: Array<{ nodeId: string; title: string }>;
 }
 
 export interface NoteContext {

@@ -8,7 +8,11 @@ import {
   toolSpecsFor,
 } from "@/lib/ai/tools/definitions";
 import { executeTool } from "@/lib/ai/tools/execute";
-import type { ToolContext, ToolOutcome } from "@/lib/ai/tools/types";
+import type {
+  SourceNote,
+  ToolContext,
+  ToolOutcome,
+} from "@/lib/ai/tools/types";
 
 // What the loop needs from the chat UI. Kept as an interface so the loop can
 // be tested without the store.
@@ -27,6 +31,8 @@ export interface LoopUi {
   startActivity(label: string): string;
   finishActivity(id: string, outcome: ToolOutcome): void;
   say(text: string): void;
+  // The notes the answer was based on, shown under it.
+  addSources(sources: SourceNote[]): void;
 }
 
 export interface LoopOptions {
@@ -61,6 +67,9 @@ const tokensOf = (messages: ChatMessage[]) =>
 export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
   const { provider, model, numCtx, messages, nonce, ctx, ui, signal } = options;
 
+  // Notes the assistant actually read, in the order it read them.
+  const sources = new Map<string, SourceNote>();
+
   for (let round = 0; ; round++) {
     if (signal.aborted) throw new LlmError("aborted");
 
@@ -82,6 +91,7 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
         thinking: reply.thinking || undefined,
         pending: false,
       });
+      if (sources.size) ui.addSources([...sources.values()]);
       return "answered";
     }
 
@@ -115,6 +125,7 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
       const outcome = await executeTool(ctx, call);
       if (signal.aborted) throw new LlmError("aborted");
       ui.finishActivity(activityId, outcome);
+      if (outcome.source) sources.set(outcome.source.nodeId, outcome.source);
       messages.push({
         role: "tool",
         toolName: call.name,

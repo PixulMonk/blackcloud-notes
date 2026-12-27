@@ -188,6 +188,7 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
         "done",
         `Read ${quote(file.node.title)}`,
         `title: ${file.node.title}\n\n${text || "(this note is empty)"}`,
+        { source: { nodeId: file.node._id, title: file.node.title } },
       );
     }
 
