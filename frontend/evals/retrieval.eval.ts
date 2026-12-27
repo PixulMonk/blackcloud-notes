@@ -6,6 +6,7 @@ import type { Retriever } from "../src/lib/ai/rag/types";
 import { evalRetrieval } from "../src/lib/ai/eval/evalRetrieval";
 import { makeFixtureHost } from "./fixtureHost";
 import { searchNotes } from "../src/lib/ai/tools/noteAccess";
+import { EMBED_MODEL } from "../src/lib/ai/rag/constants";
 import { makeVectorRetriever } from "../src/lib/ai/rag/vectorRetriever";
 import { createOllamaProvider } from "../src/lib/ai/provider/ollama";
 
@@ -130,10 +131,7 @@ function makeKeywordRetriever(prepare: (query: string) => string): Retriever {
   };
 }
 
-const fakeRetriever: Retriever = async () => ["n01", "n02", "n03"];
-
 const K = 3;
-const fake = await evalRetrieval(fakeRetriever, notes, queries, K);
 const keywordRawRetriever = makeKeywordRetriever((q) => q);
 const keywordCleanRetriever = makeKeywordRetriever((q) =>
   cleanText(q, STOPWORDS),
@@ -148,7 +146,7 @@ const keywordClean = await evalRetrieval(
 
 const provider = createOllamaProvider("http://localhost:11434");
 const vector = await evalRetrieval(
-  await makeVectorRetriever(notes, provider, "nomic-embed-text"),
+  await makeVectorRetriever(notes, provider, EMBED_MODEL),
   notes,
   queries,
   K,
