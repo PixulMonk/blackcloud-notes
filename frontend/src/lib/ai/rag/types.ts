@@ -7,3 +7,8 @@ export interface IndexableNote {
   title: string;
   markdown: string;
 }
+
+export interface ChunkOptions {
+  targetTokens: number; // aim for chunks about this big
+  maxTokens: number; // never exceed this (hard cut if needed)
+}
