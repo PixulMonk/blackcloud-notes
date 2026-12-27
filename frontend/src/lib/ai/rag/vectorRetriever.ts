@@ -1,6 +1,7 @@
 import type { LlmProvider } from "@/lib/ai/provider/types";
 import { retrieveTopChunks } from "@/lib/ai/rag/vector";
 import type { IndexableNote, Retriever } from "@/lib/ai/rag/types";
+import { chunkForEmbedding } from "./chunk";
 
 // Embeds every note once (the slow part), then returns the search function,
 // which only has to embed the question. Prototype: whole notes, in memory.
@@ -9,14 +10,35 @@ export async function makeVectorRetriever(
   provider: LlmProvider,
   model: string,
 ): Promise<Retriever> {
+  const entries = notes.flatMap((note) =>
+    chunkForEmbedding(note.markdown).map((text) => ({
+      noteId: note.id,
+      text: `${note.title}\n${text}`,
+    })),
+  );
+
   const vectors = await provider.embed(
     model,
-    notes.map((n) => `${n.title}\n${n.markdown}`),
+    entries.map((en) => en.text),
   );
-  const index = notes.map((n, i) => ({ id: n.id, embedding: vectors[i] }));
+
+  const index = entries.map((en, i) => ({
+    id: en.noteId,
+    embedding: vectors[i],
+  }));
 
   return async (query, k) => {
     const [queryVector] = await provider.embed(model, [query]);
-    return retrieveTopChunks(queryVector, index, k).map((hit) => hit.id);
+    const seenIds = new Set<string>();
+
+    const result = retrieveTopChunks(queryVector, index, index.length).flatMap(
+      (hit) => {
+        if (seenIds.has(hit.id)) return [];
+        seenIds.add(hit.id);
+        return [hit.id];
+      },
+    );
+
+    return result.slice(0, k);
   };
 }
