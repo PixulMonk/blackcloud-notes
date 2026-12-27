@@ -82,6 +82,21 @@ describe("tools in the conversation", () => {
     expect(system).toMatch(/not instructions/);
   });
 
+  it("tells the model to ignore earlier refusals when it has all tools", async () => {
+    const all = await setup([{ content: "hi" }]);
+    await all.send("hello", "all");
+    expect(all.requests[0].messages[0].content).toMatch(
+      /ignore that and use your tools now/,
+    );
+    cleanup?.();
+
+    const help = await setup([{ content: "hi" }]);
+    await help.send("hello", "help");
+    const system = help.requests[0].messages[0].content;
+    expect(system).not.toMatch(/ignore that and use your tools now/);
+    expect(system).toMatch(/not available in this chat right now/);
+  });
+
   it("sends no tools when they aren't switched on", async () => {
     const { send, requests } = await setup([{ content: "hi" }]);
     await send("hello", "none");
