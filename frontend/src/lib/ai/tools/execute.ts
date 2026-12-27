@@ -5,7 +5,6 @@ import {
   findFile,
   findFolder,
   readMarkdown,
-  searchNotes,
   truncateForModel,
 } from "@/lib/ai/tools/noteAccess";
 import type {
@@ -13,6 +12,7 @@ import type {
   ToolContext,
   ToolOutcome,
 } from "@/lib/ai/tools/types";
+import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
 import { validateToolCall, type ParsedTool } from "@/lib/ai/tools/validate";
 import { createNote, prepareEdit } from "@/lib/ai/tools/writes";
 import type { ToolCall } from "@/lib/ai/provider/types";
@@ -85,9 +85,13 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
         });
         if (!ok) return outcome("denied", "Search declined", DENIED);
       }
-      const { hits, total, titlesOnly } = await searchNotes(host, tool.query);
+      const { hits, total, titlesOnly, semantic } = await semanticSearch(
+        host,
+        ctx.provider,
+        tool.query,
+      );
       const label = tool.query
-        ? `Searched for ${quote(tool.query)} · ${total} found`
+        ? `Searched for ${quote(tool.query)} · ${total} found${semantic ? "" : " (keyword)"}`
         : `Listed note titles · ${total}`;
       if (!hits.length) return outcome("done", label, "No notes matched.");
 

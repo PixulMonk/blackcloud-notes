@@ -102,7 +102,8 @@ describe("tools in the conversation", () => {
     );
     expect(shown).toEqual([
       "user:what do I need to buy?",
-      "tool:done:Searched for “milk” · 1 found",
+      // The test provider has no embeddings, so the keyword search answers.
+      "tool:done:Searched for “milk” · 1 found (keyword)",
       "tool:done:Read “Groceries”",
       "assistant:You need milk and eggs.",
     ]);

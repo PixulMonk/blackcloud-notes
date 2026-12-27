@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/core";
 
+import type { LlmProvider } from "@/lib/ai/provider/types";
 import type { TreeNode } from "@/types/treeStore.types";
 
 // What the user is asked to approve. Everything here is shown as plain text.
@@ -50,6 +51,8 @@ export interface NoteHost {
 
 export interface ToolContext {
   host: NoteHost;
+  // Used by search_notes to embed the question and the notes.
+  provider: LlmProvider;
   askBeforeRead: boolean;
   numCtx: number;
   signal: AbortSignal;

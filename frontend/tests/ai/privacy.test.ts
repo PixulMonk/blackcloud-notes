@@ -401,7 +401,10 @@ describe("tools stay encrypted end to end", () => {
     await run();
 
     // It really did the work (so the checks below mean something).
+    // (The index build reads every note in one request. The test provider has
+    // no embeddings, so the keyword search then reads them once more.)
     expect(backend.map((r) => `${r.method} ${r.url}`)).toEqual([
+      "get notes/all",
       "get notes/all",
       "get notes/file-a",
       "post treeNodes/create",

@@ -1,0 +1,131 @@
+import { vi } from "vitest";
+
+import type { LlmProvider } from "@/lib/ai/provider/types";
+import { clearNoteIndex } from "@/lib/ai/rag/noteIndex";
+import { semanticSearch } from "@/lib/ai/rag/semanticSearch";
+import { executeTool } from "@/lib/ai/tools/execute";
+import { makeFakeHost, doc } from "./fakeHost";
+
+// Topics as directions: dairy-ish text points one way, ideas the other. The
+// question and the note share no words, so only meaning can connect them.
+const vectorFor = (text: string): number[] => {
+  const t = text.toLowerCase();
+  if (/milk|dairy|eggs/.test(t)) return [1, 0];
+  if (/idea|invention/.test(t)) return [0, 1];
+  return [0.5, 0.5];
+};
+
+const makeProvider = (fail = false) => {
+  const embed = vi.fn(async (_model: string, texts: string[]) => {
+    if (fail) throw new Error("ollama down");
+    return texts.map((t) => vectorFor(t.replace(/^search_\w+:\s*/, "")));
+  });
+  return { provider: { embed } as unknown as LlmProvider, embed };
+};
+
+const notes = [
+  { id: "n1", fileId: "f1", title: "Groceries", body: doc("milk", "eggs") },
+  { id: "n2", fileId: "f2", title: "Ideas", body: doc("big invention") },
+];
+
+let cleanup: (() => void) | undefined;
+afterEach(() => {
+  cleanup?.();
+  cleanup = undefined;
+  clearNoteIndex();
+});
+
+async function hostWith(extra: Parameters<typeof makeFakeHost>[0]) {
+  const fake = await makeFakeHost(extra);
+  cleanup = fake.destroy;
+  return fake.host;
+}
+
+describe("semanticSearch", () => {
+  it("should find a note by meaning when no words are shared", async () => {
+    const host = await hostWith({ notes });
+    const { provider } = makeProvider();
+
+    const result = await semanticSearch(host, provider, "dairy products");
+
+    expect(result.semantic).toBe(true);
+    expect(result.hits[0]).toMatchObject({ id: "n1", title: "Groceries" });
+  });
+
+  it("should return the folder path of each hit", async () => {
+    const host = await hostWith({
+      folders: [{ id: "d1", title: "Home" }],
+      notes: [{ ...notes[0], parentId: "d1" }, notes[1]],
+    });
+    const { provider } = makeProvider();
+
+    const result = await semanticSearch(host, provider, "dairy products");
+
+    expect(result.hits[0].path).toBe("Home");
+  });
+
+  it("should still list titles for an empty query without embedding", async () => {
+    const host = await hostWith({ notes });
+    const { provider, embed } = makeProvider();
+
+    const result = await semanticSearch(host, provider, "");
+
+    expect(result.titlesOnly).toBe(true);
+    expect(result.hits.map((h) => h.title).sort()).toEqual([
+      "Groceries",
+      "Ideas",
+    ]);
+    expect(embed).not.toHaveBeenCalled();
+  });
+
+  it("should fall back to keyword search when embedding fails", async () => {
+    const host = await hostWith({ notes });
+    const { provider } = makeProvider(true);
+
+    const result = await semanticSearch(host, provider, "milk");
+
+    expect(result.semantic).toBe(false);
+    expect(result.hits.map((h) => h.id)).toEqual(["n1"]);
+  });
+});
+
+describe("search_notes tool", () => {
+  const call = (query: string) => ({
+    name: "search_notes",
+    arguments: { query },
+  });
+
+  const run = async (provider: LlmProvider, query: string) => {
+    const host = await hostWith({ notes });
+    return executeTool(
+      {
+        host,
+        provider,
+        askBeforeRead: false,
+        numCtx: 16384,
+        signal: new AbortController().signal,
+        approve: async () => true,
+      },
+      call(query),
+    );
+  };
+
+  it("should return semantic matches to the model", async () => {
+    const { provider } = makeProvider();
+
+    const outcome = await run(provider, "dairy products");
+
+    expect(outcome.status).toBe("done");
+    expect(outcome.text).toContain("id: n1");
+    expect(outcome.label).not.toContain("keyword");
+  });
+
+  it("should say in the label when it used keyword search", async () => {
+    const { provider } = makeProvider(true);
+
+    const outcome = await run(provider, "milk");
+
+    expect(outcome.status).toBe("done");
+    expect(outcome.label).toContain("(keyword)");
+  });
+});

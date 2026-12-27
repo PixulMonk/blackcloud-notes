@@ -63,24 +63,32 @@ const isOpen = (host: NoteHost, fileId?: string): boolean => {
   );
 };
 
+type CipherSource = (fileId: string) => Promise<string | null>;
+
 async function storedJson(
   host: NoteHost,
   fileId: string,
+  cipherFor?: CipherSource,
 ): Promise<JSONContent | null> {
-  const cipher = await host.fetchCipher(fileId);
+  const cipher = await (cipherFor
+    ? cipherFor(fileId)
+    : host.fetchCipher(fileId));
   if (!cipher) return null; // an empty, never-written note
   return JSON.parse(await host.decrypt(cipher)) as JSONContent;
 }
 
 // The note as Markdown. The open note is read from the editor, because it can
-// be ahead of what has been saved.
+// be ahead of what has been saved. Pass `cipherFor` to read notes from
+// ciphertext that was already fetched (one request for the whole vault)
+// instead of one request per note.
 export async function readMarkdown(
   host: NoteHost,
   node: TreeNode,
+  cipherFor?: CipherSource,
 ): Promise<string> {
   if (isOpen(host, node.fileId)) return editorMarkdown(host.editor()!);
   if (!node.fileId) return "";
-  const json = await storedJson(host, node.fileId);
+  const json = await storedJson(host, node.fileId, cipherFor);
   return json ? jsonToMarkdown(json).trim() : "";
 }
 

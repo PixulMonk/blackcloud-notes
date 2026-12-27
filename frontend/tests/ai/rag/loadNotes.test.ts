@@ -141,4 +141,19 @@ describe("loadIndexableNotes", () => {
 
     expect(notes[0].markdown).toBe("unsaved edit");
   });
+
+  it("should read the whole vault in one request, not one per note", async () => {
+    const { host, calls } = await setup({
+      notes: [
+        { id: "n1", fileId: "f1", title: "A", body: doc("one") },
+        { id: "n2", fileId: "f2", title: "B", body: doc("two") },
+        { id: "n3", fileId: "f3", title: "C", body: doc("three") },
+      ],
+    });
+
+    await loadIndexableNotes(host);
+
+    expect(calls.fetchAllCiphers).toHaveBeenCalledTimes(1);
+    expect(calls.fetchCipher).not.toHaveBeenCalled();
+  });
 });

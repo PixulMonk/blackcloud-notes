@@ -202,6 +202,7 @@ export async function sendChatMessage(options: SendOptions): Promise<boolean> {
         nonce: toolsNonce,
         ctx: {
           host,
+          provider,
           askBeforeRead: settings.askBeforeRead,
           numCtx: settings.numCtx,
           signal,

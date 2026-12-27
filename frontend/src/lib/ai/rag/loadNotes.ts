@@ -6,13 +6,19 @@ export async function loadIndexableNotes(
   host: NoteHost,
 ): Promise<IndexableNote[]> {
   const files = listFiles(host);
+  // One request for every note, not one per note. If it fails, only the open
+  // note (read from the editor) can be indexed.
+  const ciphers = await host.fetchAllCiphers().catch(() => null);
+  const byFile = new Map(ciphers?.map((c) => [c.fileId, c.cipher]));
+  const cipherFor = async (fileId: string) => byFile.get(fileId) ?? null;
+
   const notes = await Promise.all(
     files.map(async ({ node }) => {
       try {
         return {
           id: node._id,
           title: node.title,
-          markdown: await readMarkdown(host, node),
+          markdown: await readMarkdown(host, node, cipherFor),
         };
       } catch {
         return null;

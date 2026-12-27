@@ -118,6 +118,7 @@ async function setup(
       nonce: NONCE,
       ctx: {
         host: fake.host,
+        provider,
         askBeforeRead: options.askBeforeRead ?? false,
         numCtx: options.numCtx ?? 16384,
         signal,
