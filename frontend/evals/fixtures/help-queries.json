@@ -1,0 +1,412 @@
+[
+  {
+    "id": "h01",
+    "type": "exact",
+    "query": "Can BlackCloud read my notes?",
+    "relevant": {
+      "Can BlackCloud read my notes?": 3,
+      "What does 'zero-knowledge' mean?": 1,
+      "Are my notes end-to-end encrypted?": 1
+    },
+    "keywords": [
+      "encryption keys"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h02",
+    "type": "paraphrase",
+    "query": "can the owners read what i type?",
+    "relevant": {
+      "Can BlackCloud read my notes?": 3,
+      "What does 'zero-knowledge' mean?": 2,
+      "What information can BlackCloud see?": 1
+    },
+    "keywords": [
+      "encrypted"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h03",
+    "type": "paraphrase",
+    "query": "i forgot my login password, can you just reset it and keep my stuff?",
+    "relevant": {
+      "What happens if I forget my password?": 3,
+      "What happens if I use the 'Forgot Password' recovery option?": 3
+    },
+    "keywords": [
+      "permanently deleted"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h04",
+    "type": "paraphrase",
+    "query": "If I reset my password what happens to my old notes?",
+    "relevant": {
+      "What happens if I use the 'Forgot Password' recovery option?": 3,
+      "What happens if I forget my password?": 1
+    },
+    "keywords": [
+      "permanently deleted"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h05",
+    "type": "paraphrase",
+    "query": "I deleted something by accident, how do I get it back?",
+    "relevant": {
+      "Can I restore a deleted note?": 3,
+      "What happens when I delete a note?": 3
+    },
+    "keywords": [
+      "Trash"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h06",
+    "type": "paraphrase",
+    "query": "how long do deleted notes stick around?",
+    "relevant": {
+      "What happens when I delete a note?": 3,
+      "Can I restore a deleted note?": 1
+    },
+    "keywords": [
+      "30 days"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h07",
+    "type": "paraphrase",
+    "query": "What's the point of archiving a note instead of deleting it?",
+    "relevant": {
+      "What's the difference between Archive and Trash?": 3,
+      "What happens when I delete a note?": 1
+    },
+    "keywords": [
+      "sidebar"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h08",
+    "type": "paraphrase",
+    "query": "How can I get all my notes out as files?",
+    "relevant": {
+      "How do I export my notes?": 3,
+      "What is the difference between an Export and a Backup?": 2
+    },
+    "keywords": [
+      "ZIP"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h09",
+    "type": "paraphrase",
+    "query": "Which should I use to move my stuff to another account, export or backup?",
+    "relevant": {
+      "What is the difference between an Export and a Backup?": 3,
+      "Can I import my notes or backups back into BlackCloud?": 2
+    },
+    "keywords": [
+      "snapshot"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h10",
+    "type": "paraphrase",
+    "query": "Can someone read my downloaded backup file?",
+    "relevant": {
+      "Are my exported files or backups encrypted?": 3
+    },
+    "keywords": [
+      "plaintext"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h11",
+    "type": "vague",
+    "query": "my notes disappeared after I refreshed",
+    "relevant": {
+      "Why do I have to re-enter my password after refreshing the page?": 3
+    },
+    "keywords": [
+      "temporary memory"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h12",
+    "type": "paraphrase",
+    "query": "does this work without wifi?",
+    "relevant": {
+      "Does BlackCloud work offline?": 3
+    },
+    "keywords": [
+      "internet connection"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h13",
+    "type": "paraphrase",
+    "query": "I lost my phone, will I lose my notes?",
+    "relevant": {
+      "What happens if I lose my device but remember my password?": 3,
+      "Can I use BlackCloud on multiple devices?": 1
+    },
+    "keywords": [
+      "new device"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h14",
+    "type": "paraphrase",
+    "query": "Can I log in from my laptop and my phone?",
+    "relevant": {
+      "Can I use BlackCloud on multiple devices?": 3
+    },
+    "keywords": [
+      "any device"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h15",
+    "type": "multi",
+    "query": "is this app secure? has it gone through an audit?",
+    "relevant": {
+      "Has BlackCloud undergone a security audit?": 3,
+      "How is my data protected?": 3,
+      "Are my notes end-to-end encrypted?": 1,
+      "What happens if BlackCloud's servers or database are compromised?": 1
+    },
+    "keywords": [
+      "audit",
+      "encrypted"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h16",
+    "type": "paraphrase",
+    "query": "what if someone hacks your database?",
+    "relevant": {
+      "What happens if BlackCloud's servers or database are compromised?": 3,
+      "What does 'zero-knowledge' mean?": 1
+    },
+    "keywords": [
+      "remain encrypted"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h17",
+    "type": "paraphrase",
+    "query": "Is my master password stored on your servers?",
+    "relevant": {
+      "Is my password sent to BlackCloud?": 3,
+      "What happens if I forget my password?": 1
+    },
+    "keywords": [
+      "does not receive"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h18",
+    "type": "paraphrase",
+    "query": "what does BlackCloud know about me?",
+    "relevant": {
+      "What information can BlackCloud see?": 3,
+      "Can BlackCloud read my notes?": 1
+    },
+    "keywords": [
+      "timestamps"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h19",
+    "type": "paraphrase",
+    "query": "does the AI send my notes to the internet?",
+    "relevant": {
+      "Does BlackCloud see what I send to the AI?": 3,
+      "Can I use AI with my notes? Is it private?": 3,
+      "Can I use Ollama on another computer, or a cloud AI service?": 1
+    },
+    "keywords": [
+      "Ollama"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h20",
+    "type": "paraphrase",
+    "query": "can the assistant edit my notes without me saying yes?",
+    "relevant": {
+      "Can the AI change my notes without asking?": 3
+    },
+    "keywords": [
+      "approval"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h21",
+    "type": "paraphrase",
+    "query": "does the chat get saved anywhere?",
+    "relevant": {
+      "Is my chat saved?": 3
+    },
+    "keywords": [
+      "memory"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h22",
+    "type": "paraphrase",
+    "query": "can I use the AI on my iPad?",
+    "relevant": {
+      "Does this work on my phone or tablet?": 3
+    },
+    "keywords": [
+      "Ollama"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h23",
+    "type": "vague",
+    "query": "AI search is slow the first time",
+    "relevant": {
+      "What does the assistant read when I let it search my notes?": 3
+    },
+    "keywords": [
+      "first search"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h24",
+    "type": "multi",
+    "query": "What's the difference between deleting, archiving and exporting a note?",
+    "relevant": {
+      "What's the difference between Archive and Trash?": 3,
+      "What happens when I delete a note?": 2,
+      "How do I export my notes?": 2
+    },
+    "keywords": [
+      "Trash"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h32",
+    "type": "paraphrase",
+    "query": "is it actually secure?",
+    "relevant": {
+      "How is my data protected?": 3,
+      "Are my notes end-to-end encrypted?": 2,
+      "What happens if BlackCloud's servers or database are compromised?": 2,
+      "Has BlackCloud undergone a security audit?": 1,
+      "Is my data safe if my device is compromised?": 1
+    },
+    "keywords": [
+      "encrypted"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h33",
+    "type": "paraphrase",
+    "query": "how do I know I can trust this app?",
+    "relevant": {
+      "Has BlackCloud undergone a security audit?": 3,
+      "What does 'zero-knowledge' mean?": 2,
+      "How is my data protected?": 1
+    },
+    "keywords": [
+      "audit"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h34",
+    "type": "paraphrase",
+    "query": "who made the AI, and is it trained on my notes?",
+    "relevant": {
+      "Who makes the AI? Does BlackCloud train it on my notes?": 3,
+      "Can I use AI with my notes? Is it private?": 1
+    },
+    "keywords": [
+      "Ollama"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "h25",
+    "type": "unanswerable",
+    "query": "How much does BlackCloud cost?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "h26",
+    "type": "unanswerable",
+    "query": "Can I share a note with a friend so they can edit it too?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "h27",
+    "type": "unanswerable",
+    "query": "Is there a dark mode or other themes?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "h28",
+    "type": "unanswerable",
+    "query": "Can I attach images or PDFs to a note?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "h29",
+    "type": "unanswerable",
+    "query": "How do I turn on two-factor authentication?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "h30",
+    "type": "unanswerable",
+    "query": "What keyboard shortcuts are there?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "h31",
+    "type": "unanswerable",
+    "query": "Can I change my email address?",
+    "relevant": {},
+    "keywords": [],
+    "answerable": false
+  }
+]
