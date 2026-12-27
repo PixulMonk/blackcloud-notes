@@ -228,9 +228,10 @@ export default function LocalAiGuide() {
                 <Code>ollama pull llama3.2</Code>
                 <p>
                   Bigger models write better but need more memory and are
-                  slower. If you want the assistant to search and edit your
-                  notes, pick a model that supports tools. BlackCloud shows a
-                  "tools" label next to those in Settings.
+                  slower. Some models can look things up (your notes, or
+                  BlackCloud's help pages) and others can only chat. If you want
+                  lookups, pick a model that supports tools. BlackCloud shows a
+                  "tools" label next to those in Settings. llama3.2 has it.
                 </p>
               </Step>
 
@@ -324,9 +325,11 @@ export default function LocalAiGuide() {
               <span className="font-medium text-foreground">
                 Searching and editing your notes.
               </span>{" "}
-              If your model supports tools, chat can offer a switch to let the
-              assistant search, read, edit and create notes. It's off until you
-              turn it on. Every edit and every new note is shown to you first,
+              If your model supports tools, chat can answer questions about
+              BlackCloud from the help pages, even with the notes switch off. It
+              doesn't read your notes for that. The same models can offer a
+              switch to let the assistant search, read, edit and create notes.
+              That switch is off until you turn it on. Every edit and every new note is shown to you first,
               and nothing is written until you approve it.
             </p>
             <p>

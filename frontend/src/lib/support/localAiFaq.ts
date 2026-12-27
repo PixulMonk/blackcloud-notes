@@ -41,6 +41,10 @@ export const localAiFaq: FaqItem[] = [
     a: "No. It needs Ollama running on the same device as your browser, and Ollama isn't available for phones and tablets. A phone also can't reach Ollama on your computer, because this site only allows Ollama on the same device. Your notes still work on every device. Only the AI features are limited to computers with Ollama.",
   },
   {
+    q: "Why can't the assistant look things up or search my notes?",
+    a: "Lookups depend on the model. Some models can only chat. In Settings, models that can look things up have a \"tools\" label, and llama3.2 is one. Searching your notes also needs the switch above the message box, which is off until you turn it on. Looking up BlackCloud's help pages works without that switch and never reads your notes.",
+  },
+  {
     q: "Can I use Ollama on another computer, or a cloud AI service?",
     a: "Not here. For your protection, this site only lets your browser talk to Ollama on the same computer. We don't support cloud AI services.",
   },
