@@ -2,10 +2,15 @@ import { listFiles, readMarkdown } from "../tools/noteAccess";
 import type { NoteHost } from "../tools/types";
 import type { IndexableNote } from "./types";
 
+// `only` limits it to those note ids (a note node's id), so a rebuild can
+// decrypt just the notes that changed.
 export async function loadIndexableNotes(
   host: NoteHost,
+  only?: ReadonlySet<string>,
 ): Promise<IndexableNote[]> {
-  const files = listFiles(host);
+  const files = listFiles(host).filter(
+    ({ node }) => !only || only.has(node._id),
+  );
   // One request for every note, not one per note. If it fails, only the open
   // note (read from the editor) can be indexed.
   const ciphers = await host.fetchAllCiphers().catch(() => null);

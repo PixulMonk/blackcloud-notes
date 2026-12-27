@@ -123,15 +123,97 @@ describe("getNoteRetriever", () => {
     expect(embed).toHaveBeenCalledTimes(1);
   });
 
-  it("should rebuild when a note is added", async () => {
+  // The texts sent to be embedded in the nth call (0-based).
+  const textsOf = (
+    embed: ReturnType<typeof makeProvider>["embed"],
+    n: number,
+  ) => embed.mock.calls[n][1];
+
+  const writeNote = async (
+    host: Awaited<ReturnType<typeof hostWith>>,
+    fileId: string,
+    text: string,
+  ) => {
+    await host.saveNote(fileId, await host.encrypt(JSON.stringify(doc(text))));
+  };
+
+  it("should embed only the new note when a note is added", async () => {
     const host = await hostWith(seed());
     const { provider, embed } = makeProvider();
 
     await getNoteRetriever(host, provider, MODEL);
-    await host.createFile("New note", null);
+    const added = await host.createFile("New note", null);
+    await writeNote(host, added!.fileId, "fresh text");
     await getNoteRetriever(host, provider, MODEL);
 
     expect(embed).toHaveBeenCalledTimes(2);
+    expect(textsOf(embed, 1)).toHaveLength(1);
+    expect(textsOf(embed, 1)[0]).toContain("fresh text");
+  });
+
+  it("should embed only the note that was edited", async () => {
+    const host = await hostWith(seed());
+    const { provider, embed } = makeProvider();
+
+    await getNoteRetriever(host, provider, MODEL);
+    await writeNote(host, "f1", "oat milk");
+    host.tree()[0].updatedAt = "2026-12-27T10:00:00Z";
+    await getNoteRetriever(host, provider, MODEL);
+
+    expect(textsOf(embed, 1)).toHaveLength(1);
+    expect(textsOf(embed, 1)[0]).toContain("oat milk");
+  });
+
+  it("should embed only the note that was renamed", async () => {
+    const host = await hostWith(seed());
+    const { provider, embed } = makeProvider();
+
+    await getNoteRetriever(host, provider, MODEL);
+    host.tree()[1].title = "Plans";
+    await getNoteRetriever(host, provider, MODEL);
+
+    expect(textsOf(embed, 1)).toHaveLength(1);
+    expect(textsOf(embed, 1)[0]).toContain("Plans");
+  });
+
+  it("should drop a note that is gone without embedding anything", async () => {
+    const host = await hostWith(seed());
+    const { provider, embed } = makeProvider();
+
+    const before = await getNoteRetriever(host, provider, MODEL);
+    expect((await before("x", 5)).map((h) => h.id)).toContain("n2");
+    host.tree()[1].isArchived = true;
+    const after = await getNoteRetriever(host, provider, MODEL);
+
+    expect((await after("x", 5)).map((h) => h.id)).toEqual(["n1"]);
+    // Two embeds for the two searches' questions, none for the notes.
+    expect(embed).toHaveBeenCalledTimes(3);
+  });
+
+  it("should only decrypt the notes that changed", async () => {
+    const fake = await makeFakeHost({ notes: seed() });
+    hosts.push(fake);
+    const { provider } = makeProvider();
+    const decrypt = vi.spyOn(fake.host, "decrypt");
+
+    await getNoteRetriever(fake.host, provider, MODEL);
+    expect(decrypt).toHaveBeenCalledTimes(2);
+
+    fake.host.tree()[0].updatedAt = "2026-12-27T10:00:00Z";
+    decrypt.mockClear();
+    await getNoteRetriever(fake.host, provider, MODEL);
+
+    expect(decrypt).toHaveBeenCalledTimes(1);
+  });
+
+  it("should embed everything again when the model changes", async () => {
+    const host = await hostWith(seed());
+    const { provider, embed } = makeProvider();
+
+    await getNoteRetriever(host, provider, MODEL);
+    await getNoteRetriever(host, provider, "other-model");
+
+    expect(textsOf(embed, 1)).toHaveLength(2);
   });
 
   it("should rebuild when the model changes", async () => {

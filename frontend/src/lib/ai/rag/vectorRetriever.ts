@@ -19,16 +19,21 @@ export const NOMIC_PREFIXES: EmbedPrefixes = {
   query: "search_query: ",
 };
 
-// Splits every note into chunks and embeds them once (the slow part), then
-// returns the search function, which only has to embed the question. It ranks
-// chunks, then keeps each note's best one, so it returns notes with the score
-// of their best chunk. In memory.
-export async function makeScoredVectorRetriever(
+// One embedded piece of a note: what the search ranks.
+export interface IndexedChunk {
+  id: string; // the note's id
+  chunk: string; // the raw text, kept for snippets
+  embedding: number[];
+}
+
+// Splits notes into chunks and embeds them, all in one request to the model.
+// This is the slow step.
+export async function embedNotes(
   notes: IndexableNote[],
   provider: LlmProvider,
   model: string,
   prefixes: EmbedPrefixes = NOMIC_PREFIXES,
-): Promise<ScoredRetriever> {
+): Promise<IndexedChunk[]> {
   const entries = notes.flatMap((note) =>
     chunkForEmbedding(note.markdown).map((text) => ({
       noteId: note.id,
@@ -36,18 +41,29 @@ export async function makeScoredVectorRetriever(
       text: `${prefixes.document}${note.title}\n${text}`,
     })),
   );
+  if (!entries.length) return [];
 
   const vectors = await provider.embed(
     model,
     entries.map((en) => en.text),
   );
 
-  const index = entries.map((en, i) => ({
+  return entries.map((en, i) => ({
     id: en.noteId,
     chunk: en.chunk,
     embedding: vectors[i],
   }));
+}
 
+// Turns embedded chunks into the search function, which only has to embed the
+// question. It ranks chunks, then keeps each note's best one, so it returns
+// notes with the score of their best chunk. In memory.
+export function makeRetrieverFromChunks(
+  index: IndexedChunk[],
+  provider: LlmProvider,
+  model: string,
+  prefixes: EmbedPrefixes = NOMIC_PREFIXES,
+): ScoredRetriever {
   return async (query, k) => {
     const [queryVector] = await provider.embed(model, [
       `${prefixes.query}${query}`,
@@ -65,6 +81,18 @@ export async function makeScoredVectorRetriever(
 
     return result.slice(0, k);
   };
+}
+
+// Both steps at once, for callers that index everything up front (the evals
+// and the help pages).
+export async function makeScoredVectorRetriever(
+  notes: IndexableNote[],
+  provider: LlmProvider,
+  model: string,
+  prefixes: EmbedPrefixes = NOMIC_PREFIXES,
+): Promise<ScoredRetriever> {
+  const index = await embedNotes(notes, provider, model, prefixes);
+  return makeRetrieverFromChunks(index, provider, model, prefixes);
 }
 
 // Just the note ids, for callers (the eval) that don't need the scores.
