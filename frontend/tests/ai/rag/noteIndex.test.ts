@@ -4,6 +4,7 @@ import {
   getNoteRetriever,
   treeFingerprint,
 } from "@/lib/ai/rag/noteIndex";
+import { useAiSettingsStore } from "@/store/useAiSettingsStore";
 import { getVaultActions } from "@/store/useVaultStore";
 import { vi } from "vitest";
 import { makeFakeHost, doc, type SeedNote } from "../fakeHost";
@@ -171,6 +172,19 @@ describe("getNoteRetriever", () => {
     getVaultActions().setKeys(new Uint8Array(32), new Uint8Array(32));
     await getNoteRetriever(host, provider, MODEL);
     getVaultActions().clearKeys();
+    await getNoteRetriever(host, provider, MODEL);
+
+    expect(embed).toHaveBeenCalledTimes(2);
+  });
+
+  it("should drop the index when AI is turned off", async () => {
+    const host = await hostWith(seed());
+    const { provider, embed } = makeProvider();
+    const settings = useAiSettingsStore.getState().actions;
+
+    settings.update({ enabled: true });
+    await getNoteRetriever(host, provider, MODEL);
+    settings.update({ enabled: false });
     await getNoteRetriever(host, provider, MODEL);
 
     expect(embed).toHaveBeenCalledTimes(2);

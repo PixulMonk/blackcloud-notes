@@ -82,6 +82,11 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
           title: tool.query
             ? `Let the assistant search your notes for ${quote(tool.query)}?`
             : "Let the assistant list your note titles?",
+          notices: tool.query
+            ? [
+                "To search by meaning, all your notes are read and their text is sent to Ollama on this computer. It's kept only in memory, and redone after you change a note.",
+              ]
+            : undefined,
         });
         if (!ok) return outcome("denied", "Search declined", DENIED);
       }

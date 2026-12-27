@@ -4,6 +4,8 @@ import { makeScoredVectorRetriever } from "./vectorRetriever";
 import type { ScoredRetriever } from "./types";
 import { loadIndexableNotes } from "./loadNotes";
 import type { LlmProvider } from "../provider/types";
+import { subscribeToAiEnabled } from "@/store/useAiSettingsStore";
+import { subscribeToUserId } from "@/store/useAuthStore";
 import { subscribeToVaultLock } from "@/store/useVaultStore";
 
 export function treeFingerprint(host: NoteHost, model: string): string {
@@ -50,4 +52,11 @@ export function clearNoteIndex(): void {
   cached = null;
 }
 
+// The index is made of decrypted note text, so it goes away on the same events
+// that wipe the chat: the vault locks, the user logs out or changes, or AI is
+// turned off.
 subscribeToVaultLock(clearNoteIndex);
+subscribeToUserId(clearNoteIndex);
+subscribeToAiEnabled((enabled) => {
+  if (!enabled) clearNoteIndex();
+});
