@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useData, useDataActions } from "@/store/useDataStore";
 import { useDataEncryptionKey } from "@/store/useVaultStore";
 import { decryptAESGCM } from "@/lib/crypto/aes";
+import { whenNoteSaved } from "@/lib/editor/saveNote";
 
 const useEditorContent = (
   editor: Editor | null,
@@ -40,10 +41,15 @@ const useEditorContent = (
 
     let cancelled = false;
     setLoadedFileId(null);
-    editor.commands.clearContent();
+    // Loading isn't an edit. If it were in the history, undo could blank the
+    // note, and autosave would save that.
+    editor.chain().setMeta("addToHistory", false).clearContent().run();
 
     const loadContent = async () => {
       try {
+        await whenNoteSaved(selectedFileId);
+        if (cancelled) return;
+
         const content = await fetchNodeContent(selectedFileId);
         // A failed request returns null, and the store has already said so.
         if (cancelled || editor.isDestroyed || !content) return;
@@ -62,7 +68,11 @@ const useEditorContent = (
         );
         if (cancelled || editor.isDestroyed) return;
 
-        editor.commands.setContent(JSON.parse(decrypted));
+        editor
+          .chain()
+          .setMeta("addToHistory", false)
+          .setContent(JSON.parse(decrypted))
+          .run();
         setLoadedFileId(selectedFileId);
       } catch (error) {
         if (!cancelled) {

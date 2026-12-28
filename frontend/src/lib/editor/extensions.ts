@@ -84,6 +84,8 @@ export const editorExtensions = [
     onPaste: (editor, files) => {
       files.forEach(async (file) => {
         const compressed = await compressImage(file);
+        // The user may have left the note while the image was compressing.
+        if (editor.isDestroyed) return;
         editor.chain().focus().setImage({ src: compressed }).run();
       });
     },
@@ -91,6 +93,7 @@ export const editorExtensions = [
       files.forEach((file) => {
         const reader = new FileReader();
         reader.onload = () => {
+          if (editor.isDestroyed) return;
           editor
             .chain()
             .insertContentAt(pos, {
