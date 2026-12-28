@@ -22,7 +22,7 @@ const formatDate = (iso?: string) => {
   });
 };
 
-const Editor = () => {
+const NoteEditor = () => {
   const { selectedFileId, selectedNode } = useTreeUI();
   const editor = useEditorSetup();
   const [isFocused, setIsFocused] = useState(false);
@@ -109,6 +109,12 @@ const Editor = () => {
       </div>
     </EditorContext.Provider>
   );
+};
+
+// Each note gets its own editor, so undo history never crosses notes.
+const Editor = () => {
+  const { selectedFileId } = useTreeUI();
+  return <NoteEditor key={selectedFileId} />;
 };
 
 export default Editor;

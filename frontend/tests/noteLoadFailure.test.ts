@@ -13,6 +13,7 @@ vi.mock("@/lib/axios", () => ({
 }));
 vi.mock("@/store/useVaultStore", () => ({
   useDataEncryptionKey: () => dataEncryptionKey,
+  getDataEncryptionKey: () => dataEncryptionKey,
 }));
 
 import { axiosInstance } from "@/lib/axios";
