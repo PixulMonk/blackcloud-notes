@@ -1,6 +1,6 @@
 import { LlmError } from "@/lib/ai/errors";
 import type { ChatMessage, LlmProvider } from "@/lib/ai/provider/types";
-import { collectReply } from "@/lib/ai/stream";
+import { collectAnswer } from "@/lib/ai/stream";
 import { estimateTokens } from "@/lib/ai/tokens";
 import {
   MAX_CALLS_PER_ROUND,
@@ -74,7 +74,7 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
     if (signal.aborted) throw new LlmError("aborted");
 
     const replyId = ui.startReply();
-    const reply = await collectReply(
+    const reply = await collectAnswer(
       provider,
       { model, numCtx, messages, tools: toolSpecsFor(ctx.mode), signal },
       (delta) => {
@@ -85,7 +85,7 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
 
     // A plain answer: done.
     if (!reply.toolCalls.length) {
-      if (!reply.content) throw new LlmError("bad_response");
+      if (!reply.content) throw new LlmError("empty_reply");
       ui.updateReply(replyId, {
         content: reply.content,
         thinking: reply.thinking || undefined,

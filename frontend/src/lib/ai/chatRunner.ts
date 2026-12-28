@@ -8,7 +8,7 @@ import {
 } from "@/lib/ai/chat";
 import { LlmError } from "@/lib/ai/errors";
 import { resolveScope, scopeToMarkdown } from "@/lib/ai/markdown";
-import { collectReply } from "@/lib/ai/stream";
+import { collectAnswer } from "@/lib/ai/stream";
 import { runToolLoop, type LoopUi } from "@/lib/ai/tools/loop";
 import type { NoteHost, ToolMode, ToolOutcome } from "@/lib/ai/tools/types";
 import type { LlmProvider } from "@/lib/ai/provider/types";
@@ -226,7 +226,7 @@ export async function sendChatMessage(options: SendOptions): Promise<boolean> {
       return true;
     }
 
-    const result = await collectReply(
+    const result = await collectAnswer(
       provider,
       {
         model: settings.model,
@@ -241,7 +241,7 @@ export async function sendChatMessage(options: SendOptions): Promise<boolean> {
     // Stopped just as the reply finished: treat it as stopped, not done.
     if (signal.aborted) throw new LlmError("aborted");
 
-    if (!result.content) throw new LlmError("bad_response");
+    if (!result.content) throw new LlmError("empty_reply");
     actions.updateTurn(replyTurn.id, {
       content: result.content,
       thinking: result.thinking || undefined,

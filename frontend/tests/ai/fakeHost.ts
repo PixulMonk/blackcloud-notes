@@ -212,6 +212,7 @@ export async function makeFakeHost(opts: FakeHostOptions) {
 // ---------------------------------------------------------------------------
 export interface Step {
   content?: string;
+  thinking?: string;
   toolCalls?: ToolCall[];
 }
 
@@ -239,6 +240,9 @@ export function scriptedProvider(
         throw new Error("script exhausted");
       }
       const step = typeof raw === "function" ? raw(req) : raw;
+      if (step.thinking) {
+        yield { content: "", thinking: step.thinking, done: false };
+      }
       if (step.content) yield { content: step.content, done: false };
       yield { toolCalls: step.toolCalls, done: true };
     },

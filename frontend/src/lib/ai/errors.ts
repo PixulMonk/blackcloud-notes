@@ -5,6 +5,7 @@ export type LlmErrorCode =
   | "model_not_found"
   | "server_error"
   | "bad_response"
+  | "empty_reply"
   | "timeout"
   | "aborted";
 
@@ -19,6 +20,7 @@ const MESSAGES: Record<LlmErrorCode, string> = {
   model_not_found: "Ollama doesn't have that model. Pick another in Settings.",
   server_error: "Ollama returned an error.",
   bad_response: "Ollama sent a reply BlackCloud couldn't read.",
+  empty_reply: "The model didn't write an answer. Try asking again.",
   timeout: "Ollama took too long to respond.",
   aborted: "Cancelled.",
 };

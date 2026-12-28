@@ -164,6 +164,40 @@ describe("help-only mode", () => {
   });
 });
 
+describe("an answer left in the reasoning", () => {
+  it("asks again with thinking off, without repeating the tools", async () => {
+    const t = await setup([
+      { toolCalls: [call("read_note", { id: "n1" })] },
+      { thinking: "You need milk." },
+      { content: "You need milk." },
+    ]);
+    expect(await t.run()).toBe("answered");
+    expect(t.requests.map((r) => r.think)).toEqual([
+      undefined,
+      undefined,
+      false,
+    ]);
+    expect(t.log.activities).toHaveLength(1);
+    expect([...t.log.replies.values()].at(-1)).toMatchObject({
+      content: "You need milk.",
+      thinking: "You need milk.",
+      pending: false,
+    });
+  });
+
+  it("gives up after one retry", async () => {
+    const t = await setup([{ thinking: "hm" }, { thinking: "hm" }]);
+    await expect(t.run()).rejects.toMatchObject({ code: "empty_reply" });
+    expect(t.requests).toHaveLength(2);
+  });
+
+  it("doesn't retry a reply that is simply empty", async () => {
+    const t = await setup([{}]);
+    await expect(t.run()).rejects.toMatchObject({ code: "empty_reply" });
+    expect(t.requests).toHaveLength(1);
+  });
+});
+
 describe("sources", () => {
   it("lists each note it read once, after the answer", async () => {
     const t = await setup([

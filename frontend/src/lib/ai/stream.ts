@@ -40,3 +40,24 @@ export async function collectReply(
   const { content, thinking } = cleanReply(raw, thinkingField, true);
   return { content, thinking, toolCalls };
 }
+
+// Like collectReply, for a reply the user is waiting on. A thinking model can
+// put its whole answer in the reasoning and end with nothing to show, so that
+// one case is asked again with thinking turned off.
+export async function collectAnswer(
+  provider: LlmProvider,
+  request: ChatRequest,
+  onDelta?: (partial: PartialReply) => void,
+): Promise<CollectedReply> {
+  const first = await collectReply(provider, request, onDelta);
+  if (first.content || first.toolCalls.length || !first.thinking) return first;
+
+  // The first attempt's reasoning stays on screen while the second one runs.
+  const second = await collectReply(
+    provider,
+    { ...request, think: false },
+    onDelta &&
+      (({ content }) => onDelta({ content, thinking: first.thinking })),
+  );
+  return { ...second, thinking: first.thinking };
+}
