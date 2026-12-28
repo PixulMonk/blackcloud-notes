@@ -18,10 +18,10 @@ const useNoteExport = () => {
         `${sanitizeFilename(title)}.md`,
         "text/markdown",
       );
-      toast.success("Exported as Markdown successfully!");
+      toast.success("Exported as Markdown.");
     } catch (error) {
       console.error("Markdown export failed:", error);
-      toast.error("Failed to export Markdown file.");
+      toast.error("Couldn't export the Markdown file.");
     }
   };
 
@@ -76,11 +76,11 @@ const useNoteExport = () => {
       }
 
       pdfDocGenerator.download(fileName);
-      toast.success("PDF exported successfully!");
+      toast.success("Exported as PDF.");
     } catch (error) {
       console.error("PDF Export failed:", error);
       toast.error(
-        "Failed to generate PDF. Check if images are valid or unsupported formats.",
+        "Couldn't create the PDF. Check for broken or unsupported images.",
       );
     }
   };
@@ -93,10 +93,10 @@ const useNoteExport = () => {
         `${sanitizeFilename(noteTitle ?? "note")}.json`,
         "application/json",
       );
-      toast.success("JSON backup exported successfully!");
+      toast.success("Exported as JSON.");
     } catch (error) {
       console.error("JSON export failed:", error);
-      toast.error("Failed to export JSON backup.");
+      toast.error("Couldn't export the JSON backup.");
     }
   };
 

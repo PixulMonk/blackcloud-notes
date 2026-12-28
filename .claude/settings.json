@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -o \"javascript[^\\\\\"]\\\\{0,40\\\\}\" marked/lib/marked.esm.js)",
+      "Bash(grep -o \"href:[a-zA-Z_.]\\\\{0,40\\\\}\" marked/lib/marked.esm.js)",
+      "Bash(cd /home/rat/Projects/BlackCloud/blackcloud-notes/backend; grep -rn \"emailClient\\\\|nodemailer.config\\\\|from \\\\\"../mailer\\\\|from '../mailer\\\\|mailer/emails\" src --include=*.ts | grep -v test; echo ---; cat package.json; echo ---; grep -rn \"NODE_TLS\\\\|rejectUnauthorized\\\\|tlsInsecure\\\\|tlsAllowInvalid\" src ../shared/src 2>/dev/null; ls src/mailer; cat .env.example 2>/dev/null)",
+      "Read(//home/rat/Projects/BlackCloud/shared/**)",
+      "Bash(cd /home/rat/Projects/BlackCloud/blackcloud-notes; grep -rn \"grep -l\" /dev/null; grep -n \"fetch\\\\|Authorization\" node_modules/resend/dist/index.cjs | head -20; grep -rn \"fetch\" backend/src --include=*.ts | grep -v test | head)",
+      "Read(//dev/**)",
+      "Bash(grep -n '$regex\\\\|$ne\\\\|$gt\\\\|$in\\\\b\\\\|conditionalHandlers' node_modules/mongoose/lib/schema/string.js)"
+    ]
+  }
+}

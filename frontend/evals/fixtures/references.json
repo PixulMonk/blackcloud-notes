@@ -1,0 +1,152 @@
+[
+  {
+    "id": "q01",
+    "query": "How much will the paid plans cost each month?",
+    "reference": "Plus is $6 a month and Team is $15 per seat a month. There is also a Free tier."
+  },
+  {
+    "id": "q08",
+    "query": "How do I tidy up my last few commits?",
+    "reference": "Use git rebase -i HEAD~3 to squash or reword the last 3 commits."
+  },
+  {
+    "id": "q15",
+    "query": "Which API call is throttled the most?",
+    "reference": "POST /export, which is limited to 2 per hour."
+  },
+  {
+    "id": "q26",
+    "query": "What feedback did Dana give about the documentation examples?",
+    "reference": "The API docs examples need real responses, not placeholders."
+  },
+  {
+    "id": "q33",
+    "query": "What did we end up calling the sync service?",
+    "reference": "Relay."
+  },
+  {
+    "id": "q39",
+    "query": "When is the cat due for her next jab?",
+    "reference": "The booster vaccination is due August 15."
+  },
+  {
+    "id": "q44",
+    "query": "By what date do I have to file my taxes?",
+    "reference": "April 30."
+  },
+  {
+    "id": "q52",
+    "query": "Which parts of Japan am I visiting, and how long am I spending in each major city?",
+    "reference": "5 nights in Tokyo (hotel in Shinjuku) and 3 nights in Kyoto, plus a day trip to Nara."
+  },
+  {
+    "id": "q57",
+    "query": "What should I remember when deciding which information is safe to keep temporarily on a shared server?",
+    "reference": "Session data is cached with a TTL of 300 seconds and invalidated on logout. Never cache anything encrypted per user in a shared layer."
+  },
+  {
+    "id": "q62",
+    "query": "What qualities should I evaluate when interviewing someone for the visual design position?",
+    "reference": "Portfolio quality, systems thinking, communication and collaboration, rated 1 to 5. A red flag is having no examples of working with engineers."
+  },
+  {
+    "id": "q03",
+    "query": "PgBouncer",
+    "reference": "PgBouncer pools the database connections in transaction mode, with a pool size of 20 per app instance. Session-level prepared statements must be disabled."
+  },
+  {
+    "id": "q14",
+    "query": "192.168.1.1",
+    "reference": "It's the router admin page."
+  },
+  {
+    "id": "q27",
+    "query": "What was the goal of sprint 15?",
+    "reference": "To ship the Markdown import fix."
+  },
+  {
+    "id": "q45",
+    "query": "ss -tulpn",
+    "reference": "It lists listening ports with the process that owns each one."
+  },
+  {
+    "id": "q79",
+    "query": "Which command shows listening ports along with the process using each one?",
+    "reference": "ss -tulpn."
+  },
+  {
+    "id": "q80",
+    "query": "what's the router admin address again?",
+    "reference": "192.168.1.1."
+  },
+  {
+    "id": "q05",
+    "query": "What do I still need to sort out before the Japan trip?",
+    "reference": "Book the Kyoto ryokan before July, check the passport is valid for 6+ months, get the rail pass voucher to exchange on arrival, reserve pocket wifi, and pack a Type A plug adapter, comfortable walking shoes and cash in yen."
+  },
+  {
+    "id": "q16",
+    "query": "Which local services does the app need, and how are database connections managed?",
+    "reference": "The app needs postgres (port 5432), redis (6379) and maildev (1080), started with docker compose up. Database connections go through PgBouncer in transaction mode, with a pool of 20 per app instance."
+  },
+  {
+    "id": "q73",
+    "query": "What do I need to remember for the Japan holiday, both for the itinerary and things to bring?",
+    "reference": "Itinerary: fly out October 14 and back October 27, 5 nights in Tokyo, 3 in Kyoto, a day trip to Nara, and book the Kyoto ryokan before July. Bring: passport, rail pass voucher, Type A plug adapter, pocket wifi reservation, walking shoes and cash in yen."
+  },
+  {
+    "id": "q75",
+    "query": "Compare the old monthly housing budget with the terms of the newer rental agreement.",
+    "reference": "The budget has rent at 1400 a month. The new lease is 1500 a month, 100 more, for twelve months starting January 1, with pets allowed for a small fee."
+  },
+  {
+    "id": "q76",
+    "query": "What were the main things customers were unhappy about earlier in the year, and which issues had improved or changed by the following month?",
+    "reference": "January: low dark mode contrast, wanting a shortcut to collapse folders, and confusion about how the encryption works. In February dark mode contrast was better, and the new themes were slow search in large vaults and wanting to pin favourite notes."
+  },
+  {
+    "id": "q11",
+    "query": "What did we decide about pricing?",
+    "reference": "Three tiers: Free, Plus at $6 a month and Team at $15 per seat a month, with 20% off for annual billing. The student discount is still undecided."
+  },
+  {
+    "id": "q30",
+    "query": "What went wrong in the outage and what did we change after?",
+    "reference": "Users couldn't log in for about 40 minutes because the auth service's TLS certificate expired and the renewal job had been failing silently. The certificate was renewed by hand. Follow-ups: alert 14 days before expiry and make the renewal job report failures."
+  },
+  {
+    "id": "q70",
+    "query": "what did dana want me to prepare for the board again",
+    "reference": "Three slides for the board update on the 28th: usage growth, the roadmap and hiring."
+  },
+  {
+    "id": "q21",
+    "query": "What is my passport number?",
+    "reference": "The notes don't say."
+  },
+  {
+    "id": "q22",
+    "query": "What did I decide about the Berlin conference?",
+    "reference": "The notes don't say."
+  },
+  {
+    "id": "q46",
+    "query": "What is my mortgage interest rate?",
+    "reference": "The notes don't say."
+  },
+  {
+    "id": "q82",
+    "query": "What brand and model is the router installed at home?",
+    "reference": "The notes don't say."
+  },
+  {
+    "id": "q83",
+    "query": "How much did the flights to Japan cost in total?",
+    "reference": "The notes don't say."
+  },
+  {
+    "id": "q85",
+    "query": "What is the make and model of my car?",
+    "reference": "The notes don't say."
+  }
+]

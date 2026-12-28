@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { toast } from "sonner";
 import axios from "axios";
 import type {
   DataActions,
@@ -14,7 +15,7 @@ import { axiosInstance } from "@/lib/axios";
 
 import { useShallow } from "zustand/react/shallow";
 
-import type { NoteResponse } from "@/types/note.types";
+import type { NoteDTO, NoteResponse } from "@/types/note.types";
 import type { TreeNode, TreeNodeDTO } from "@/types/treeStore.types";
 import { encryptAESGCM, decryptAESGCM } from "@/lib/crypto/aes";
 import { decryptTree } from "@/lib/tree/treeEncryption";
@@ -28,7 +29,16 @@ import {
 } from "@/lib/tree/treeHelpers";
 import handleStoreError from "@/utils/handleStoreError";
 
-// TODO: error toast?
+// The `error` state is not rendered anywhere, so failures are reported here.
+// A 401 is skipped: signing out shows its own message.
+const notifyError = (
+  error: unknown,
+  message: string,
+  options?: Parameters<typeof toast.error>[1],
+) => {
+  if (axios.isAxiosError(error) && error.response?.status === 401) return;
+  toast.error(message, options);
+};
 
 // TODO: There seems to be some separation of concerns issue in these zustand actions
 // The zustand actions role should merely be to make a call to the backend to update the DB
@@ -54,6 +64,7 @@ const useDataStore = create<DataState>((set) => ({
         );
         set({ tree: decryptedTree, isInitialLoading: false });
       } catch (err: any) {
+        notifyError(err, "Couldn't load your notes.");
         set({
           error: err.message || "Failed to fetch tree",
           isInitialLoading: false,
@@ -123,6 +134,9 @@ const useDataStore = create<DataState>((set) => ({
         return newNodeDTO;
       } catch (error: unknown) {
         handleStoreError(error, set);
+        notifyError(error, type === "folder"
+            ? "Couldn't create the folder."
+            : "Couldn't create the note.");
         return null;
       }
     },
@@ -148,9 +162,11 @@ const useDataStore = create<DataState>((set) => ({
           isLoading: false,
         }));
 
+        toast.success("Permanently deleted.");
         return deletedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, "Couldn't delete the item.");
         return null;
       }
     },
@@ -215,6 +231,11 @@ const useDataStore = create<DataState>((set) => ({
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, title !== undefined
+            ? "Couldn't rename the item."
+            : parentId !== undefined
+              ? "Couldn't move the item."
+              : "Couldn't update the item.");
         return null;
       }
     },
@@ -255,9 +276,11 @@ const useDataStore = create<DataState>((set) => ({
           };
         });
 
+        toast.success("Moved to Trash.");
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, "Couldn't move the item to Trash.");
         return null;
       }
     },
@@ -295,9 +318,11 @@ const useDataStore = create<DataState>((set) => ({
           };
         });
 
+        toast.success("Archived.");
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, "Couldn't archive the item.");
         return null;
       }
     },
@@ -384,9 +409,11 @@ const useDataStore = create<DataState>((set) => ({
           };
         });
 
+        toast.success("Restored.");
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, "Couldn't restore the item.");
         return null;
       }
     },
@@ -402,11 +429,34 @@ const useDataStore = create<DataState>((set) => ({
         return response.data.note;
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, "Couldn't load the note.");
         return null;
       }
     },
 
-    // TODO: in case image upload fails, user doesn't get feedback. Perhaps an error toast is needed
+    fetchNoteQuiet: async (fileId) => {
+      try {
+        const response = await axiosInstance.get<NoteResponse>(
+          `notes/${fileId}`,
+        );
+        return response.data.note;
+      } catch {
+        return null;
+      }
+    },
+
+    // The API returns every note, still encrypted, under `note`.
+    fetchAllNotes: async () => {
+      try {
+        const response = await axiosInstance.get<{ note: NoteDTO[] }>(
+          `notes/all`,
+        );
+        return Array.isArray(response.data.note) ? response.data.note : null;
+      } catch {
+        return null;
+      }
+    },
+
     updateNote: async (encryptedContent, fileId) => {
       set({ error: null });
       try {
@@ -417,10 +467,16 @@ const useDataStore = create<DataState>((set) => ({
           },
         );
         set({ isSyncing: false });
+        toast.dismiss(`save-failed-${fileId}`);
         return response.data;
       } catch (error) {
         set({ isSyncing: false });
         handleStoreError(error, set);
+        // One toast per note, kept until that note saves again.
+        notifyError(error, "Couldn't save your note.", {
+          id: `save-failed-${fileId}`,
+          duration: Infinity,
+        });
         return null;
       }
     },
@@ -449,6 +505,12 @@ const useDataStore = create<DataState>((set) => ({
             : { archivedNodes: nodes, isLoading: false },
         );
       } catch (error: any) {
+        notifyError(
+          error,
+          status === "trash"
+            ? "Couldn't load the Trash."
+            : "Couldn't load the archive.",
+        );
         set({
           error: error.message || "Failed to fetch nodes",
           isLoading: false,
@@ -472,8 +534,10 @@ const useDataStore = create<DataState>((set) => ({
           ),
           isLoading: false,
         }));
+        toast.success("Trash emptied.");
       } catch (error) {
         handleStoreError(error, set);
+        notifyError(error, "Couldn't empty the Trash.");
       }
     },
   },
@@ -494,3 +558,30 @@ export const useData = (): DataStoreState =>
   );
 
 export const useDataActions = (): DataActions => useDataStore((s) => s.actions);
+
+// For code that runs outside React components (e.g. the local AI tools).
+export const getDataActions = (): DataActions =>
+  useDataStore.getState().actions;
+
+export const getDataTree = (): TreeNode[] => useDataStore.getState().tree;
+
+export const subscribeToTree = (
+  callback: (tree: TreeNode[]) => void,
+): (() => void) =>
+  useDataStore.subscribe((state, prevState) => {
+    if (state.tree !== prevState.tree) callback(state.tree);
+  });
+
+export const getDataState = (): DataStoreState => {
+  const s = useDataStore.getState();
+  return {
+    tree: s.tree,
+    archivedNodes: s.archivedNodes,
+    deletedNodes: s.deletedNodes,
+    isInitialLoading: s.isInitialLoading,
+    isLoading: s.isLoading,
+    isFetchingContent: s.isFetchingContent,
+    isSyncing: s.isSyncing,
+    error: s.error,
+  };
+};

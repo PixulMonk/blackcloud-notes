@@ -14,6 +14,10 @@ export interface DataActions {
   archiveNode: (nodeId: string) => Promise<TreeNodeDTO | null>;
   restoreNode: (nodeId: string) => Promise<TreeNodeDTO | null>;
   fetchNodeContent: (fileId: string) => Promise<NoteDTO | null>;
+  // Like the above, but leave the UI's loading flags alone. For background
+  // reads (the local AI) that must not make the open note flicker.
+  fetchNoteQuiet: (fileId: string) => Promise<NoteDTO | null>;
+  fetchAllNotes: () => Promise<NoteDTO[] | null>;
   fetchNodesByStatus: (
     status: NoteStatus,
     dataEncryptionKey: Uint8Array,

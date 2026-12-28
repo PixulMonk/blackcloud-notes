@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Ellipsis, Plus } from "lucide-react";
 import { confirm } from "../../dialog/ConfirmDialog";
-import { useTreeUIActions, useTreeUI } from "@/store/useTreeUIStore";
+import { useTreeUIActions } from "@/store/useTreeUIStore";
 import { useDataActions } from "@/store/useDataStore";
 import type { TreeNode } from "@/types/treeStore.types";
 import useCreateNode from "@/hooks/useCreateNode";
@@ -23,8 +23,7 @@ function NodeActions({
   setIsMenuOpen: (open: boolean) => void;
   onExpand: () => void;
 }) {
-  const { setRenamingNodeId, clearSelection } = useTreeUIActions();
-  const { selectedNode } = useTreeUI();
+  const { setRenamingNodeId } = useTreeUIActions();
   const { softDeleteNode, archiveNode } = useDataActions();
   const { createNode } = useCreateNode();
 
@@ -40,10 +39,7 @@ function NodeActions({
       yesText: "Delete",
       noText: "Cancel",
     });
-    if (ok) {
-      softDeleteNode(node._id);
-      if (selectedNode?._id === node._id) clearSelection();
-    }
+    if (ok) softDeleteNode(node._id);
   };
 
   const handleArchive = async (node: TreeNode) => {

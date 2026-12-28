@@ -48,6 +48,8 @@ export interface TreeUIActions {
   setRenamingNodeId: (id: string | null) => void;
   selectNode: (node: TreeNode) => void;
   clearSelection: () => void;
+  closeTabs: (nodeIds: string[], tree: TreeNode[]) => void;
+  syncTabs: (tree: TreeNode[]) => void;
   setFileTitle: (newTitle: string) => void;
   setSortPreference: (preference: Partial<SortPreference>) => void;
 }
@@ -57,7 +59,13 @@ export interface SortPreference {
   order: "asc" | "desc";
 }
 
+export interface Tab {
+  nodeId: string;
+  fileId: string;
+}
+
 export interface TreeUIState {
+  openTabs: Tab[];
   renamingNodeId: string | null;
   selectedNodeId: string | null;
   selectedFileId: string | null;

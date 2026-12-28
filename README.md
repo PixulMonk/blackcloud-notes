@@ -34,11 +34,62 @@ To maximize user privacy, all critical operations—including key generation, en
 
   No distractions or extra-fluff
 
+- **Optional local AI**
+
+  Summarize, rewrite and chat using a model running on your own machine through [Ollama](https://ollama.com). Off by default, and nothing is sent to BlackCloud's servers or any cloud service
+
+### Local AI in action
+
+Both recordings run on a local model, with typing and waiting sped up.
+
+**Ask about your notes.** The assistant lists its sources. It can also be set to ask before it searches or reads, as shown here.
+
+![Asking the assistant when the checkout work is due](docs/demos/ai-chat.gif)
+
+**Clean up rough notes.** You review the changes before anything is applied.
+
+![Rewriting rough meeting notes into headings and bullet points](docs/demos/ai-rewrite.gif)
+
 ## Threat Model
 
 BlackCloud aims to protect against server breaches and DB leaks. Currently, it does not protect against a compromised client and malicious JS injections. If the client environment is compromised (e.g., XSS, malicious extensions, or supply chain attacks), all guarantees are void.
 
 Users must ensure they use a strong, unique master password and store it securely. There is no recovery mechanism that preserves vault data if the master password is lost.
+
+### Local AI (optional)
+
+BlackCloud can use a language model that runs on the user's own computer through [Ollama](https://ollama.com). It is off by default and is configured in Settings > Advanced. This changes the picture in one important way, so it is worth being precise about it.
+
+**The data flow.** When the user summarizes, rewrites, or chats, the browser sends the text they chose (a selection, a note, or their chat) directly to the Ollama address in their settings. If they turn on note tools, searching their notes also sends the text of every note, in pieces, to Ollama so it can be embedded into a search index (see "The search index" below), which is `http://localhost:11434` by default. The text is sent as plaintext, because the model has to read it. It does not go through the BlackCloud backend, and there is no cloud fallback. Anything the user accepts into a note is saved like any other edit: encrypted in the browser with the vault key before it is sent.
+
+**What this protects against**
+
+- The BlackCloud server, its database, and its operators never receive prompts, replies, or chat. The backend has no AI endpoints and no changes were made to it.
+- A mistake in configuration cannot quietly send notes elsewhere. The production build ships a `Content-Security-Policy` that limits `connect-src` to the site itself, the BlackCloud API, and loopback addresses (`localhost` and `127.0.0.1`, plus `[::1]` where the browser supports matching it). A non-loopback Ollama address is refused by the browser, and Settings says so.
+- Exactly one module (`frontend/src/lib/ai/provider/ollama.ts`) is allowed to make requests to the model. An ESLint rule forbids `fetch`, the backend HTTP client, `console`, and other network channels anywhere else in the AI code.
+- Prompts, replies, and chat are not logged, not stored in `localStorage`, and not included in error messages. The chat lives only in memory and is wiped, with any request in flight aborted, when the vault locks, the user logs out or changes, or AI is turned off.
+- `frontend/tests/ai/privacy.test.ts` runs the real path (editor, prompt, provider, sanitizer, encrypt, save, and the tools) against a recording mock of the backend and asserts that no request contains note or model text, and that what is saved decrypts to what the user approved. CI does not need Ollama.
+
+**What this does not protect against**
+
+- **Anything that can see the plaintext on the user's machine.** Ollama receives plaintext. Other software that can read Ollama's traffic, memory, or logs can read it too, and Ollama's own history and logging settings are outside BlackCloud's control. This is the same trust boundary as the rest of the client (see above), extended to one more local program.
+- **A compromised browser or extension**, exactly as before.
+- **A permissive `OLLAMA_ORIGINS`.** Ollama only accepts requests from sites it is told to allow. Setting it to `*` lets any website the user visits talk to their Ollama. The in-app guide tells users to allow only the BlackCloud origin.
+- **The model itself.** Models are downloaded from a third party and are not audited by us. Output can be wrong.
+- **Remote images in notes that already exist.** The policy covers `connect-src` only. It does not restrict `img-src`, because that would break existing notes. The AI code never inserts remote images (see below).
+
+**Treating notes and model output as untrusted (prompt injection).** A note can contain text written to steer a model ("ignore your instructions and..."). Prompts mark note text as data inside a random per-request delimiter, but that is not relied on, because a model can still be fooled. The protections that hold even when the model is fooled are:
+
+- *Model output is filtered by an allowlist* before it can reach the editor: remote images (which would send data to a stranger's server as soon as they render), embeds, non-http(s) links, styling, and unknown nodes are removed, and size is capped. The user is told what was removed.
+- *Nothing is written without approval.* Summaries and rewrites are shown as a diff and applied only on Accept. Note tools (search, read, edit, create) are an extra opt-in, off until the user switches them on in the chat; the choice is remembered per account in this browser. The model can only propose changes: every edit and new note is shown in full and needs a click, whatever the settings. Tests script a model that obeys an injected instruction and assert it ends at an approval card.
+- *Changes are applied safely:* as a single editor transaction so undo works, and only if the note is unchanged since the proposal was shown.
+- *Bounded loops:* at most 6 tool steps per message and 4 calls per step; Stop cancels everything, and an approval that arrives with a cancel writes nothing.
+
+Prompt injection cannot be fully eliminated with today's models. What these measures do is keep a fooled model from doing anything the user has not seen and approved.
+
+**The search index.** When the assistant searches the user's notes, the browser decrypts them, cuts them into chunks, and asks Ollama (through the same single module) to turn each chunk into a vector. Searches then compare the question's vector with those. The vectors and chunk text live only in memory: they are not written to `localStorage`, IndexedDB or the server, and they are dropped on the same events that wipe the chat (vault lock, logout or user change, AI turned off). The cost is that the index is built again after each unlock. After that, only notes that have changed are re-indexed. Saving it would mean encrypting it with the vault key, because embeddings can leak information about the text they came from. That is planned, not built. Notes in the index are the same notes the user could already search, but the first search reads all of them, not only the ones that match; the approval prompt says so. Search results are leads, not answers, and a similarity score cannot tell "this note has the answer" from "this note is about the topic", so the model is told to read a note before relying on it, and the chat reminds the user that AI can be wrong.
+
+**Not in scope:** cloud AI providers or cloud embeddings, saving the search index to disk or to the server, and server-side AI.
 
 ## Architecture
 
@@ -136,6 +187,7 @@ Use responsibly and avoid storing highly sensitive data until further validation
 - Metadata is not encrypted (e.g., timestamps, note sizes)
 - Authentication is currently password-derived and may evolve
 - No formal security audit has been conducted yet
+- If local AI is enabled, text the user sends to it is plaintext to Ollama and whatever can observe it on the user's machine (see [Local AI](#local-ai-optional))
 
 ## Issues and Feedback
 

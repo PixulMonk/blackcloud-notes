@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EditorContent, EditorContext } from "@tiptap/react";
 import { PenLine } from "lucide-react";
 
@@ -6,11 +6,13 @@ import useEditorSetup from "@/hooks/useEditorSetup";
 import useEditorContent from "@/hooks/useEditorContent";
 import useEditorSync from "@/hooks/useEditorSync";
 import { useTreeUI } from "@/store/useTreeUIStore";
+import { useEditorRefStore } from "@/store/useEditorRefStore";
 
 import MenuBar from "./MenuBar";
 import { SkeletonText } from "./SkeletonText";
 import TableBubbleMenu from "./TableBubbleMenu";
 import SyncingIndicator from "./SyncingIndicator";
+import TabBar from "./TabBar";
 
 const formatDate = (iso?: string) => {
   if (!iso) return null;
@@ -21,7 +23,7 @@ const formatDate = (iso?: string) => {
   });
 };
 
-const Editor = () => {
+const NoteEditor = () => {
   const { selectedFileId, selectedNode } = useTreeUI();
   const editor = useEditorSetup();
   const [isFocused, setIsFocused] = useState(false);
@@ -30,7 +32,14 @@ const Editor = () => {
     selectedFileId,
   );
 
-  useEditorSync(editor, selectedFileId);
+  useEditorSync(editor, isContentReady ? selectedFileId : null);
+
+  // Lets the AI chat see the open note.
+  const setActiveEditor = useEditorRefStore((s) => s.setEditor);
+  useEffect(() => {
+    setActiveEditor(editor);
+    return () => setActiveEditor(null);
+  }, [editor, setActiveEditor]);
 
   const isEmpty = !isFetchingContent && (editor?.isEmpty ?? true);
 
@@ -39,12 +48,15 @@ const Editor = () => {
   return (
     <EditorContext.Provider value={providerValue}>
       <div className="flex flex-col h-full">
-        {/* Sticky toolbar */}
-        {selectedFileId && !isFetchingContent && (
+        {/* Sticky tabs and toolbar */}
+        {selectedFileId && (
           <div className="sticky top-0 z-10 bg-background border-b border-border/50">
-            <div className="flex justify-center">
-              <MenuBar editor={editor} />
-            </div>
+            <TabBar />
+            {!isFetchingContent && (
+              <div className="flex justify-center">
+                <MenuBar editor={editor} />
+              </div>
+            )}
           </div>
         )}
 
@@ -101,6 +113,12 @@ const Editor = () => {
       </div>
     </EditorContext.Provider>
   );
+};
+
+// Each note gets its own editor, so undo history never crosses notes.
+const Editor = () => {
+  const { selectedFileId } = useTreeUI();
+  return <NoteEditor key={selectedFileId} />;
 };
 
 export default Editor;

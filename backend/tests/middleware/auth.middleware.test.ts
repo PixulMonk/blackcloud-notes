@@ -95,6 +95,46 @@ describe('Auth Middleware Test', () => {
     });
   });
 
+  describe('token version', () => {
+    const run = async (inToken?: number, onUser?: number) => {
+      (jwt.verify as jest.Mock).mockReturnValue({
+        userId: 'fake-user-id',
+        tokenVersion: inToken,
+      });
+      mockUser.tokenVersion = onUser;
+      await protectRoute(req as Request, res as Response, next);
+      await new Promise(process.nextTick);
+    };
+
+    test('rejects a token issued before the password changed', async () => {
+      await run(0, 1);
+
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(next.mock.calls[0][0].message).toBe(
+        'Unauthorized - Session Expired',
+      );
+      expect(req.user).toBeUndefined();
+    });
+
+    test('rejects an unversioned token once the user has a version', async () => {
+      await run(undefined, 1);
+
+      expect(res.status).toHaveBeenCalledWith(401);
+    });
+
+    test('accepts a matching version', async () => {
+      await run(2, 2);
+
+      expect(next).toHaveBeenCalledWith();
+    });
+
+    test('accepts old tokens and users that have no version', async () => {
+      await run(undefined, undefined);
+
+      expect(next).toHaveBeenCalledWith();
+    });
+  });
+
   describe('on success', () => {
     test('sets req.user to the found user', async () => {
       await protectRoute(req as Request, res as Response, next);
