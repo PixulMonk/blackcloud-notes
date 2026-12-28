@@ -17,6 +17,7 @@ import InsertTableButton from "./toolbar/Buttons/InsertTableButton";
 import ExportDropdown from "./toolbar/Buttons/ExportDrowndown";
 import useNoteExport from "@/hooks/useNoteExport";
 import { PrintToolbarButton } from "./toolbar/Buttons/PrintToolbarButton";
+import AiToolbarButton from "@/components/ai/AiToolbarButton";
 
 interface MenuBarProps {
   editor: Editor | null;
@@ -88,6 +89,8 @@ const MenuBar = ({ editor }: MenuBarProps) => {
       />
 
       <PrintToolbarButton editor={editor} />
+
+      <AiToolbarButton editor={editor} />
     </div>
   );
 };

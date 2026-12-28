@@ -6,6 +6,7 @@ import { useAuth, useAuthActions } from "@/store/useAuthStore";
 import { useActiveView } from "@/store/useAppStore";
 
 import { DocumentTitle } from "./Editor/DocumentTitle";
+import AiChatButton from "./ai/AiChatButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +37,8 @@ export default function Header() {
         >
           <Bell />
         </Button> */}
+
+        <AiChatButton />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -365,8 +365,10 @@
   }
 }
 
-/* Use the active theme text color for Typography's prose defaults. */
-.prose .ProseMirror {
+/* Use the active theme text color for Typography's prose defaults. The editor
+   (.ProseMirror) and the AI chat's rendered replies (.ai-prose) share this. */
+.prose .ProseMirror,
+.prose.ai-prose {
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
   --tw-prose-lead: var(--foreground);
@@ -381,6 +383,11 @@
   --tw-prose-hr: var(--border);
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
+}
+
+/* Typography's default link colour is near-black, which vanishes on dark themes. */
+.prose.ai-prose {
+  --tw-prose-links: var(--foreground);
 }
 
 .prose .ProseMirror h1,
@@ -492,4 +499,26 @@ div[data-slot="sidebar-container"]::-webkit-scrollbar-thumb {
 
 div[data-slot="sidebar-container"]::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-muted-foreground);
+}
+
+/* Thin scrollbars that follow the active theme. Native scrollbars ignore the
+   theme classes, so they stay light on dark themes without this. */
+@utility themed-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-muted-foreground);
+  }
 }

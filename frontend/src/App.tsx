@@ -10,6 +10,7 @@ import Header from "./components/Header";
 import { useIsDarkVariant } from "./store/useThemeStore";
 import { useAuth, useAuthActions } from "./store/useAuthStore";
 import { useDataEncryptionKey } from "./store/useVaultStore";
+import AiChatDock from "./components/ai/AiChatDock";
 
 // Lazy-loaded pages
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -139,6 +140,7 @@ function App() {
             />
           </Routes>
         </main>
+        {!hideSidebar && <AiChatDock />}
         {!hideSidebar && <SettingsDialog />}
       </SidebarProvider>
       <Toaster position="bottom-right" richColors />
