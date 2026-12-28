@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import axios from "axios";
+import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios";
 
 import type {
@@ -10,6 +11,15 @@ import type {
 } from "@/types/auth.types";
 import type { LoginMetaDetaResponse } from "@/types/encryption.types";
 import { toBase64 } from "@/lib/crypto/crypto-utils";
+import { getVaultActions } from "@/store/useVaultStore";
+import { getDataActions } from "@/store/useDataStore";
+
+// Leaving must also lock the vault: drop the keys and everything decrypted
+// with them, so nothing readable stays in memory.
+const forgetDecryptedData = () => {
+  getVaultActions().clearKeys();
+  getDataActions().resetData();
+};
 
 const useAuthStore = create<AuthState>((set) => ({
   user: null,
@@ -203,6 +213,7 @@ const useAuthStore = create<AuthState>((set) => ({
 
       try {
         await axiosInstance.post(`auth/logout`);
+        forgetDecryptedData();
         set({
           user: null,
           isAuthenticated: false,
@@ -382,6 +393,21 @@ const useAuthStore = create<AuthState>((set) => ({
   },
 }));
 
+// The server answers 401 only when it no longer accepts the session, for
+// example after the password was changed on another device.
+axiosInstance.interceptors.response.use(undefined, (error) => {
+  if (
+    axios.isAxiosError(error) &&
+    error.response?.status === 401 &&
+    useAuthStore.getState().isAuthenticated
+  ) {
+    forgetDecryptedData();
+    useAuthStore.setState({ user: null, isAuthenticated: false });
+    toast.error("You were signed out. Please sign in again.");
+  }
+  return Promise.reject(error);
+});
+
 export const useAuth = (): AuthStoreState =>
   useAuthStore(
     useShallow((s) => ({
@@ -396,6 +422,9 @@ export const useAuth = (): AuthStoreState =>
 
 export const useAuthActions = (): AuthStateActions =>
   useAuthStore((s) => s.actions);
+
+export const getAuthActions = (): AuthStateActions =>
+  useAuthStore.getState().actions;
 
 export const subscribeToUserId = (
   callback: (userId: string | null) => void,

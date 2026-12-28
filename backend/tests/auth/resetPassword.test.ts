@@ -155,6 +155,13 @@ describe('Reset Password Controller', () => {
       expect(deleteOrder).toBeLessThan(saveOrder);
     });
 
+    test('signs out existing sessions', async () => {
+      await resetPassword(req as any, res as any, next);
+      await new Promise(process.nextTick);
+
+      expect(mockUser.tokenVersion).toBe(1);
+    });
+
     test('save is called', async () => {
       await resetPassword(req as any, res as any, next);
       await new Promise(process.nextTick);

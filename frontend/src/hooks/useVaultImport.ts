@@ -42,13 +42,13 @@ export function useVaultImport() {
           console.warn("Import skipped items:", skipped, data.errors);
         } else {
           toast.success(
-            `Imported ${data.imported.notes} note(s) successfully!`,
+            `Imported ${data.imported.notes} note(s).`,
           );
         }
         await fetchTree(dek); // Refresh the tree after import
       } catch (error) {
         console.error("Vault import failed:", error);
-        toast.error("Vault import failed. Please try again.");
+        toast.error("Couldn't import the vault. Please try again.");
       } finally {
         setIsImporting(false);
       }

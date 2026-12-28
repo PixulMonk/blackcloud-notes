@@ -154,3 +154,7 @@ TODO.md
 
 # Jest config
 backend/jest.config.js
+
+# AI Evals
+frontend/evals/results/*
+!frontend/evals/results/.gitkeep

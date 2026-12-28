@@ -10,6 +10,8 @@ import Header from "./components/Header";
 import { useIsDarkVariant } from "./store/useThemeStore";
 import { useAuth, useAuthActions } from "./store/useAuthStore";
 import { useDataEncryptionKey } from "./store/useVaultStore";
+import useSyncTabs from "./hooks/useSyncTabs";
+import AiChatDock from "./components/ai/AiChatDock";
 
 // Lazy-loaded pages
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -25,6 +27,7 @@ function App() {
   const { user, isCheckingAuth, isAuthenticated } = useAuth();
   const { checkAuth } = useAuthActions();
   const dataEncryptionKey = useDataEncryptionKey();
+  useSyncTabs();
 
   const isDarkVariant = useIsDarkVariant();
   useEffect(() => {
@@ -84,7 +87,7 @@ function App() {
     <Suspense fallback={fallback}>
       <SidebarProvider>
         {!hideSidebar && <AppSidebar />}
-        <main className="flex-1 h-screen">
+        <main className="flex-1 min-w-0 h-screen">
           {!hideSidebar && <Header />}
           <Routes>
             <Route
@@ -139,6 +142,7 @@ function App() {
             />
           </Routes>
         </main>
+        {!hideSidebar && <AiChatDock />}
         {!hideSidebar && <SettingsDialog />}
       </SidebarProvider>
       <Toaster position="bottom-right" richColors />

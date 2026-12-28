@@ -4,20 +4,24 @@ import { cn } from '@/lib/utils';
 export const ToolbarButton = ({
   onClick,
   isActive,
+  disabled,
   children,
   className,
 }: {
   onClick: (e: MouseEvent<HTMLButtonElement>) => void;
   isActive?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
   className?: string;
 }) => (
   <button
     onMouseDown={onClick}
+    disabled={disabled}
     className={cn(
       'p-1.5 rounded-md transition-colors',
       'text-muted-foreground hover:text-foreground hover:bg-muted',
       isActive && 'text-foreground bg-muted',
+      'disabled:opacity-40 disabled:pointer-events-none',
       className,
     )}
   >

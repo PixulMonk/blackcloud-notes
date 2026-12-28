@@ -7,11 +7,18 @@ import {
   useAppStoreActions,
 } from "@/store/useAppStore";
 import type { SettingsTab } from "@/types/app.types";
-import { CircleUser, ShieldUser, LockKeyhole, Palette } from "lucide-react";
+import {
+  CircleUser,
+  ShieldUser,
+  LockKeyhole,
+  Palette,
+  Sparkles,
+} from "lucide-react";
 import AccountSection from "@/pages/settings/AccountSection";
 import SecuritySection from "@/pages/settings/SecuritySection";
 import VaultSection from "@/pages/settings/VaultSection";
 import AppearanceSection from "@/pages/settings/AppearanceSection";
+import AdvancedSection from "@/pages/settings/AdvancedSection";
 
 function SettingsDialog() {
   const isOpen = useIsSettingsOpen();
@@ -45,6 +52,10 @@ function SettingsDialog() {
               <Palette className="mr-2 size-4" />
               Appearance
             </TabsTrigger>
+            <TabsTrigger value="advanced" className="justify-start">
+              <Sparkles className="mr-2 size-4" />
+              Advanced
+            </TabsTrigger>
           </TabsList>
 
           <Separator orientation="vertical" />
@@ -61,6 +72,9 @@ function SettingsDialog() {
             </TabsContent>
             <TabsContent value="appearance">
               <AppearanceSection />
+            </TabsContent>
+            <TabsContent value="advanced">
+              <AdvancedSection />
             </TabsContent>
           </div>
         </Tabs>

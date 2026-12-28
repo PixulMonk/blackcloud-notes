@@ -77,13 +77,13 @@ export function useVaultExport() {
         } else {
           toast.success(
             format === "markdown"
-              ? "Vault exported successfully!"
-              : "Backup downloaded successfully!",
+              ? "Vault exported."
+              : "Backup downloaded.",
           );
         }
       } catch (error) {
         console.error("Vault export failed:", error);
-        toast.error("Vault export failed. Please try again.");
+        toast.error("Couldn't export the vault. Please try again.");
       } finally {
         workerRef.current?.terminate();
         workerRef.current = null;

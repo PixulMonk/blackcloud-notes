@@ -6,12 +6,18 @@ export type AppView =
   | { type: "support" };
 // Add new types along with renderView function at HomePage.tsx
 
-export type SettingsTab = "account" | "security" | "vault" | "appearance";
+export type SettingsTab =
+  | "account"
+  | "security"
+  | "vault"
+  | "appearance"
+  | "advanced";
 
 export interface AppState {
   activeView: AppView;
   isSettingsOpen: boolean;
   settingsTab: SettingsTab;
+  isChatOpen: boolean;
   actions: AppStateActions;
 }
 
@@ -20,4 +26,6 @@ export interface AppStateActions {
   openSettings: (tab: SettingsTab) => void;
   closeSettings: () => void;
   setSettingsTab: (tab: SettingsTab) => void;
+  toggleChat: () => void;
+  closeChat: () => void;
 }

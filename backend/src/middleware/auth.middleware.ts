@@ -26,6 +26,12 @@ export const protectRoute = asyncHandler(
       throw new Error('User not found');
     }
 
+    // Tokens and users from before versions existed both count as 0.
+    if ((decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+      res.status(401);
+      throw new Error('Unauthorized - Session Expired');
+    }
+
     req.user = user;
     next();
   },

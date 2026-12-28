@@ -28,3 +28,17 @@ export const useDataEncryptionKey = () =>
   useVaultStore((s) => s.dataEncryptionKey);
 export const useVaultActions = (): VaultActions =>
   useVaultStore((s) => s.actions);
+
+// For code outside React components (e.g. the local AI, which must drop its
+// chat the moment the vault locks).
+export const getVaultActions = (): VaultActions =>
+  useVaultStore.getState().actions;
+
+// Fires when the data key goes away: the vault was locked or the user left.
+export const subscribeToVaultLock = (callback: () => void): (() => void) =>
+  useVaultStore.subscribe((state, prevState) => {
+    if (prevState.dataEncryptionKey && !state.dataEncryptionKey) callback();
+  });
+
+export const getDataEncryptionKey = (): Uint8Array | undefined =>
+  useVaultStore.getState().dataEncryptionKey;

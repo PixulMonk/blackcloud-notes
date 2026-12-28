@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 
 import { useData, useDataActions } from '@/store/useDataStore';
-import { useDataEncryptionKey } from '@/store/useVaultStore';
+import {
+  getDataEncryptionKey,
+  useDataEncryptionKey,
+} from '@/store/useVaultStore';
 import { type Editor } from '@tiptap/react';
-import { encryptAESGCM } from '@/lib/crypto/aes';
+import { saveNoteContent } from '@/lib/editor/saveNote';
 
 const useEditorSync = (
   editor: Editor | null,
@@ -28,35 +31,33 @@ const useEditorSync = (
   useEffect(() => {
     if (!editor || !selectedFileId || !dataEncryptionKey) return;
 
-    let timeout: ReturnType<typeof setTimeout>;
+    // Set while an edit is still waiting to be saved.
+    let timeout: ReturnType<typeof setTimeout> | undefined;
 
-    const handleUpdate = async () => {
-      console.log('change detected');
-      console.log('Syncing state:', isSyncing);
+    const save = () => {
+      timeout = undefined;
+      return saveNoteContent(
+        editor.getJSON(),
+        selectedFileId,
+        dataEncryptionKey,
+        { setSyncing, updateNote },
+      );
+    };
 
+    const handleUpdate = () => {
       clearTimeout(timeout);
-      timeout = setTimeout(async () => {
-        const contentJSON = editor.getJSON();
-        console.log('encrypting...');
-
-        setSyncing(true);
-
-        const encryptedContent = await encryptAESGCM(
-          JSON.stringify(contentJSON),
-          dataEncryptionKey,
-        );
-        console.log('finished encrypting');
-        console.log('sending update to backend...');
-        await updateNote(encryptedContent, selectedFileId);
-        console.log('update sent to backend');
-      }, 1000);
+      timeout = setTimeout(save, 1000);
     };
 
     editor.on('update', handleUpdate);
 
     return () => {
       editor.off('update', handleUpdate);
+      if (timeout === undefined) return;
       clearTimeout(timeout);
+      // Leaving the note: save now. Not if the vault has locked, because
+      // locking zeroes the key in place and the note would be encrypted with it.
+      if (getDataEncryptionKey() === dataEncryptionKey) void save();
     };
   }, [editor, selectedFileId, dataEncryptionKey]);
 };

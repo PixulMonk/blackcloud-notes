@@ -1,6 +1,11 @@
 /**
  * BlackCloud Notes - Seed File
+ * Email: demo@test.com
  * Password: Password_123
+ *
+ * WARNING: deletes EVERY user, note and tree node in the database that
+ * backend/.env points to, then creates the demo account. Its contents are in
+ * demoVault.ts.
  *
  * Replicates the exact client-side crypto chain:
  * 1. Argon2id(password, salt) → 64 bytes → KEK (0-31) | authToken (32-63)
@@ -21,6 +26,7 @@ import { User } from '../models/user.model';
 import { TreeNode } from '../models/treeNode.model';
 import { Note } from '../models/note.model';
 import { connectDB } from '../db/connectDB';
+import { demoVault, type DemoFile, type DemoItem } from './demoVault';
 
 dotenv.config();
 
@@ -36,8 +42,8 @@ const ARGON2_PARAMS = {
 
 const SCHEMA_VERSION = 1;
 const PASSWORD = 'Password_123';
-const SEED_EMAIL = 'user@test.com';
-const SEED_NAME = 'Test User 1';
+const SEED_EMAIL = 'demo@test.com';
+const SEED_NAME = 'Alex Rivera';
 
 // ─── Crypto Helpers ───────────────────────────────────────────────────────────
 
@@ -87,344 +93,77 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-// ─── TipTap JSON Content ──────────────────────────────────────────────────────
+// ─── Vault Writer ─────────────────────────────────────────────────────────────
 
-const notes = [
-  {
-    title: 'The Power of Fragrance',
-    content: {
-      type: 'doc',
-      content: [
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Encrypts and saves items and everything inside them. Dates are set by hand
+ * (timestamps: false), so notes look written over weeks and not all at once.
+ */
+async function createItems(
+  items: DemoItem[],
+  userId: mongoose.Types.ObjectId,
+  dek: Buffer,
+  parentId: mongoose.Types.ObjectId | null = null,
+): Promise<number> {
+  let noteCount = 0;
+
+  for (const [position, item] of items.entries()) {
+    const date = new Date(Date.now() - ageInDays(item) * DAY_MS);
+    const base = {
+      userId,
+      encryptedTitle: encryptAESGCM(item.title, dek),
+      type: item.type,
+      position,
+      parentId,
+      schemaVersion: SCHEMA_VERSION,
+      createdAt: date,
+      updatedAt: date,
+    };
+
+    if (item.type === 'folder') {
+      const [node] = await TreeNode.create([base], { timestamps: false });
+      noteCount += await createItems(item.children, userId, dek, node._id);
+      continue;
+    }
+
+    const content = { type: 'doc', content: item.body };
+    const [note] = await Note.create(
+      [
         {
-          type: 'heading',
-          attrs: { level: 1 },
-          content: [{ type: 'text', text: 'The Power of Fragrance' }],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'When you walk into a room, you do not just enter. You ARRIVE. The sillage trails behind you like a comet. People turn. People stare. People wonder: what IS that scent?',
-            },
-          ],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'This is the power of fragrance. This is BEAST MODE.',
-            },
-          ],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: 'My Top 3 Powerhouse Fragrances' }],
-        },
-        {
-          type: 'bulletList',
-          content: [
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'bold' }],
-                      text: 'Sauvage by Dior',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — Fresh. Powerful. A classic for a reason.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'bold' }],
-                      text: 'Bleu de Chanel',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — Sophistication in a bottle. Undeniable.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'bold' }],
-                      text: 'Aventus by Creed',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — The king. The legend. The GOAT.',
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'Remember: fragrance is invisible but unforgettable. Wear it with confidence.',
-            },
-          ],
+          userId,
+          encryptedContent: encryptAESGCM(JSON.stringify(content), dek),
+          schemaVersion: SCHEMA_VERSION,
+          createdAt: date,
+          updatedAt: date,
         },
       ],
-    },
-  },
-  {
-    title: 'Sillage & Longevity Guide',
-    content: {
-      type: 'doc',
-      content: [
-        {
-          type: 'heading',
-          attrs: { level: 1 },
-          content: [{ type: 'text', text: 'Sillage & Longevity: The Bible' }],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'You asked. I answer. How do you maximize sillage? How do you make the longevity INSANE? Read carefully.',
-            },
-          ],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Application Points' }],
-        },
-        {
-          type: 'orderedList',
-          content: [
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      text: 'Pulse points — wrists, neck, chest.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      text: 'Behind the ears — trap the scent, release slowly.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      text: 'Inner elbows — underrated. Criminally underrated.',
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'blockquote',
-          content: [
-            {
-              type: 'paragraph',
-              content: [
-                {
-                  type: 'text',
-                  text: '"Do not rub the wrists together. You are killing the top notes. Stop it."',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'Moisturize first. Unscented lotion. Then spray. The fragrance clings to moisture. This is science. This is life.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    title: 'BlackCloud Dev Notes',
-    content: {
-      type: 'doc',
-      content: [
-        {
-          type: 'heading',
-          attrs: { level: 1 },
-          content: [{ type: 'text', text: 'BlackCloud Dev Notes' }],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'Zero-knowledge architecture decisions and implementation notes.',
-            },
-          ],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Encryption Stack' }],
-        },
-        {
-          type: 'bulletList',
-          content: [
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'code' }],
-                      text: 'Argon2id',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — KDF. 64-byte output. KEK = bytes 0-31, authToken = bytes 32-63.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'code' }],
-                      text: 'AES-256-GCM',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — All symmetric encryption. 12-byte IV, 16-byte tag.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'code' }],
-                      text: 'bcrypt',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — Server-side authToken hashing. Cost 12.',
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Key Bug Fixed' }],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: 'TreeNode component was using ',
-            },
-            {
-              type: 'text',
-              marks: [{ type: 'code' }],
-              text: 'useKeyEncryptionKey()',
-            },
-            {
-              type: 'text',
-              text: ' instead of ',
-            },
-            {
-              type: 'text',
-              marks: [{ type: 'code' }],
-              text: 'useDataEncryptionKey()',
-            },
-            {
-              type: 'text',
-              text: ' for rename operations. KEK ≠ DEK. Classic.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-];
+      { timestamps: false },
+    );
+    await TreeNode.create([{ ...base, fileId: note._id, ...statusOf(item) }], {
+      timestamps: false,
+    });
+    noteCount += 1;
+  }
 
-// ─── Seed Structure ───────────────────────────────────────────────────────────
+  return noteCount;
+}
 
-// Tree: 2 folders at root, notes inside
-// [Folder] Fragrance Bible
-//   [File]  The Power of Fragrance
-//   [File]  Sillage & Longevity Guide
-// [Folder] Dev Logs
-//   [File]  BlackCloud Dev Notes
+// A folder is as old as the oldest thing in it.
+function ageInDays(item: DemoItem): number {
+  return item.type === 'file'
+    ? item.daysAgo
+    : Math.max(0, ...item.children.map(ageInDays));
+}
+
+function statusOf(item: DemoFile) {
+  // Archived or deleted some time after it was written.
+  const date = new Date(Date.now() - (item.daysAgo / 2) * DAY_MS);
+  if (item.status === 'archived') return { isArchived: true, archivedAt: date };
+  if (item.status === 'deleted') return { isDeleted: true, deletedAt: date };
+  return {};
+}
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
@@ -469,67 +208,9 @@ async function seed() {
   });
   console.log(`👤 User created: ${SEED_EMAIL}`);
 
-  // 5. Create folders
-  const fragranceFolder = await TreeNode.create({
-    userId: user._id,
-    encryptedTitle: encryptAESGCM('Fragrance Bible', dek),
-    type: 'folder',
-    position: 0,
-    schemaVersion: SCHEMA_VERSION,
-  });
-
-  const devFolder = await TreeNode.create({
-    userId: user._id,
-    encryptedTitle: encryptAESGCM('Dev Logs', dek),
-    type: 'folder',
-    position: 1,
-    schemaVersion: SCHEMA_VERSION,
-  });
-
-  console.log('📁 Folders created');
-
-  // 6. Create notes + file tree nodes
-  const [note1, note2, note3] = await Promise.all(
-    notes.map((n) =>
-      Note.create({
-        userId: user._id,
-        encryptedContent: encryptAESGCM(JSON.stringify(n.content), dek),
-        schemaVersion: SCHEMA_VERSION,
-      }),
-    ),
-  );
-
-  await TreeNode.create({
-    userId: user._id,
-    encryptedTitle: encryptAESGCM(notes[0].title, dek),
-    type: 'file',
-    position: 0,
-    parentId: fragranceFolder._id,
-    fileId: note1._id,
-    schemaVersion: SCHEMA_VERSION,
-  });
-
-  await TreeNode.create({
-    userId: user._id,
-    encryptedTitle: encryptAESGCM(notes[1].title, dek),
-    type: 'file',
-    position: 1,
-    parentId: fragranceFolder._id,
-    fileId: note2._id,
-    schemaVersion: SCHEMA_VERSION,
-  });
-
-  await TreeNode.create({
-    userId: user._id,
-    encryptedTitle: encryptAESGCM(notes[2].title, dek),
-    type: 'file',
-    position: 0,
-    parentId: devFolder._id,
-    fileId: note3._id,
-    schemaVersion: SCHEMA_VERSION,
-  });
-
-  console.log('📝 Notes + file nodes created');
+  // 5. Create folders, notes and file tree nodes
+  const noteCount = await createItems(demoVault, user._id, dek);
+  console.log(`📝 Vault created: ${noteCount} notes`);
   console.log('');
   console.log('─────────────────────────────────────');
   console.log('✅ Seed complete!');

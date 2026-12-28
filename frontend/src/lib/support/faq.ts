@@ -13,6 +13,10 @@ export const faqSections: FaqSection[] = [
     category: "Privacy & Security",
     items: [
       {
+        q: "Can I use AI with my notes? Is it private?",
+        a: 'Optionally, with a model that runs on your own computer. You turn it on yourself. See "Use AI on your own computer" near the top of this page for how it works and who sees your text.',
+      },
+      {
         q: "Can BlackCloud read my notes?",
         a: "No. Your notes are encrypted on your device before they're sent to our servers. BlackCloud does not have access to the encryption keys needed to decrypt your notes, so we cannot read their contents.",
       },

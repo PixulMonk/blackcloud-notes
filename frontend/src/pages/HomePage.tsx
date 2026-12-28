@@ -1,4 +1,5 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
+import { Loader } from "lucide-react";
 
 import { useTreeUI } from "@/store/useTreeUIStore";
 import { useActiveView } from "@/store/useAppStore";
@@ -34,7 +35,14 @@ function HomePage() {
 
   return (
     <div className="flex flex-col w-full max-h-screen items-center p-2">
-      {renderView()}
+      {/* Its own boundary, so loading a page doesn't blank the whole app */}
+      <Suspense
+        fallback={
+          <Loader className="mt-20 h-6 w-6 animate-spin text-gray-500" />
+        }
+      >
+        {renderView()}
+      </Suspense>
     </div>
   );
 }

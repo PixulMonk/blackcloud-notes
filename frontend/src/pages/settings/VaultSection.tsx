@@ -12,6 +12,7 @@ import { useTreeUIActions } from "@/store/useTreeUIStore";
 import { useVaultExport } from "@/hooks/useVaultExport";
 import { useVaultImport } from "@/hooks/useVaultImport";
 import { selectImportFiles } from "@/utils/selectImportFiles";
+import { toast } from "sonner";
 
 function VaultSection() {
   const { wipeVault } = useAuthActions();
@@ -84,6 +85,7 @@ function VaultSection() {
     // Deselect first so the editor unmounts before the data disappears
     clearSelection();
     resetData();
+    toast.success("Vault wiped.");
   };
   return (
     <div className="flex flex-col h-full">
