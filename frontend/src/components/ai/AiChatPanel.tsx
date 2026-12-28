@@ -21,7 +21,10 @@ import { sendChatMessage, stopChat } from "@/lib/ai/chatRunner";
 import { checkEndpoint } from "@/lib/ai/endpoint";
 import { getModelInfo, supportsTools } from "@/lib/ai/capabilities";
 import { useAppStoreActions } from "@/store/useAppStore";
-import { useAiSettings } from "@/store/useAiSettingsStore";
+import {
+  useAiSettings,
+  useAiSettingsActions,
+} from "@/store/useAiSettingsStore";
 import {
   useAiActions,
   useChatBusy,
@@ -29,7 +32,6 @@ import {
   useChatNotice,
   useIncludeNote,
   usePendingApproval,
-  useUseTools,
 } from "@/store/useAiStore";
 import { useEditorRefStore } from "@/store/useEditorRefStore";
 import RichText from "./RichText";
@@ -163,10 +165,10 @@ export default function AiChatPanel() {
   const busy = useChatBusy();
   const notice = useChatNotice();
   const includeNote = useIncludeNote();
-  const useTools = useUseTools();
+  const { useTools } = settings;
   const approval = usePendingApproval();
-  const { setIncludeNote, setUseTools, resolveApproval, clear } =
-    useAiActions();
+  const { update } = useAiSettingsActions();
+  const { setIncludeNote, resolveApproval, clear } = useAiActions();
   const { closeChat, openSettings, setActiveView } = useAppStoreActions();
   const editor = useEditorRefStore((s) => s.editor);
 
@@ -362,7 +364,7 @@ export default function AiChatPanel() {
               id="chat-use-tools"
               size="sm"
               checked={useTools}
-              onCheckedChange={setUseTools}
+              onCheckedChange={(on) => update({ useTools: on })}
             />
             <Label htmlFor="chat-use-tools" className="text-xs">
               Let the assistant search and edit my notes

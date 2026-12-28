@@ -14,6 +14,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   model: "",
   numCtx: DEFAULT_NUM_CTX,
   askBeforeRead: false,
+  useTools: false,
   disclosureAccepted: false,
 };
 

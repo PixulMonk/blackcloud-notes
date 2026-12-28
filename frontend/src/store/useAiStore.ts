@@ -15,7 +15,6 @@ interface AiActions {
   removeTurn: (id: string) => void;
   setBusy: (busy: boolean) => void;
   setIncludeNote: (include: boolean) => void;
-  setUseTools: (use: boolean) => void;
   // Shows an approval card and waits for the user. Resolves false if they
   // deny, or if the request is cancelled or the chat is wiped first.
   requestApproval: (
@@ -35,7 +34,6 @@ interface AiState {
   messages: ChatTurn[];
   busy: boolean;
   includeNote: boolean;
-  useTools: boolean;
   pendingApproval: ApprovalRequest | null;
   notice: string | null;
   actions: AiActions;
@@ -54,7 +52,6 @@ const denyAllApprovals = () => {
 const emptyState = {
   messages: [] as ChatTurn[],
   busy: false,
-  useTools: false,
   pendingApproval: null as ApprovalRequest | null,
   notice: null as string | null,
 };
@@ -79,7 +76,6 @@ export const useAiStore = create<AiState>((set) => ({
     removeTurn: (id) =>
       set((s) => ({ messages: s.messages.filter((m) => m.id !== id) })),
     setBusy: (busy) => set({ busy }),
-    setUseTools: (useTools) => set({ useTools }),
     requestApproval: (draft, signal) =>
       new Promise<boolean>((resolve) => {
         if (signal.aborted) return resolve(false);
@@ -125,7 +121,6 @@ export const useChatMessages = () => useAiStore((s) => s.messages);
 export const useChatBusy = () => useAiStore((s) => s.busy);
 export const useChatNotice = () => useAiStore((s) => s.notice);
 export const useIncludeNote = () => useAiStore((s) => s.includeNote);
-export const useUseTools = () => useAiStore((s) => s.useTools);
 export const usePendingApproval = () => useAiStore((s) => s.pendingApproval);
 export const useAiActions = (): AiActions => useAiStore((s) => s.actions);
 

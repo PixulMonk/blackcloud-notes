@@ -208,11 +208,4 @@ describe("approvals", () => {
     getAiActions().resolveApproval(id, true);
     expect(await pending).toBe(false);
   });
-
-  it("tools go back off whenever the chat is wiped", () => {
-    getAiActions().setUseTools(true);
-    expect(useAiStore.getState().useTools).toBe(true);
-    getVaultActions().clearKeys();
-    expect(useAiStore.getState().useTools).toBe(false);
-  });
 });

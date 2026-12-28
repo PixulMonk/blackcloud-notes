@@ -16,6 +16,7 @@ import { editorExtensions } from "@/lib/editor/extensions";
 import { getAiActions, useAiStore } from "@/store/useAiStore";
 import {
   DEFAULT_AI_SETTINGS,
+  getAiSettings,
   useAiSettingsStore,
 } from "@/store/useAiSettingsStore";
 import { useEditorRefStore } from "@/store/useEditorRefStore";
@@ -347,6 +348,17 @@ describe("tools in the panel", () => {
     const toggle = await screen.findByLabelText(/search and edit my notes/);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByText(/can't look things up/)).toBeNull();
+  });
+
+  it("remembers the notes switch after the chat is cleared or locked", async () => {
+    ollamaWith(["tools"], reply("ok"));
+    open();
+    fireEvent.click(await screen.findByLabelText(/search and edit my notes/));
+
+    getAiActions().clear();
+    getVaultActions().clearKeys();
+
+    expect(getAiSettings().useTools).toBe(true);
   });
 
   it("lists the notes an answer was based on", async () => {
