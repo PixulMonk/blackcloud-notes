@@ -12,6 +12,7 @@ import MenuBar from "./MenuBar";
 import { SkeletonText } from "./SkeletonText";
 import TableBubbleMenu from "./TableBubbleMenu";
 import SyncingIndicator from "./SyncingIndicator";
+import TabBar from "./TabBar";
 
 const formatDate = (iso?: string) => {
   if (!iso) return null;
@@ -47,12 +48,15 @@ const NoteEditor = () => {
   return (
     <EditorContext.Provider value={providerValue}>
       <div className="flex flex-col h-full">
-        {/* Sticky toolbar */}
-        {selectedFileId && !isFetchingContent && (
+        {/* Sticky tabs and toolbar */}
+        {selectedFileId && (
           <div className="sticky top-0 z-10 bg-background border-b border-border/50">
-            <div className="flex justify-center">
-              <MenuBar editor={editor} />
-            </div>
+            <TabBar />
+            {!isFetchingContent && (
+              <div className="flex justify-center">
+                <MenuBar editor={editor} />
+              </div>
+            )}
           </div>
         )}
 

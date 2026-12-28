@@ -565,6 +565,13 @@ export const getDataActions = (): DataActions =>
 
 export const getDataTree = (): TreeNode[] => useDataStore.getState().tree;
 
+export const subscribeToTree = (
+  callback: (tree: TreeNode[]) => void,
+): (() => void) =>
+  useDataStore.subscribe((state, prevState) => {
+    if (state.tree !== prevState.tree) callback(state.tree);
+  });
+
 export const getDataState = (): DataStoreState => {
   const s = useDataStore.getState();
   return {
