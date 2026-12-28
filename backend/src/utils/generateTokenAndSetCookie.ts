@@ -10,8 +10,12 @@ if (!JWT_SECRET) {
   throw new Error('JWT secret is not provided in environment variables');
 }
 
-export const generateTokenAndSetCookie = (res: Response, userId: string) => {
-  const token = jwt.sign({ userId }, JWT_SECRET, {
+export const generateTokenAndSetCookie = (
+  res: Response,
+  userId: string,
+  tokenVersion = 0,
+) => {
+  const token = jwt.sign({ userId, tokenVersion }, JWT_SECRET, {
     expiresIn: '7d',
   });
 

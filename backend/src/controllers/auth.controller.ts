@@ -217,7 +217,7 @@ export const login = asyncHandler(
     }
 
     const userId = user._id as mongoose.Types.ObjectId;
-    generateTokenAndSetCookie(res, userId.toString());
+    generateTokenAndSetCookie(res, userId.toString(), user.tokenVersion);
 
     // check what you are returning.. See diagram
     const {
@@ -410,6 +410,8 @@ export const resetPassword = asyncHandler(
     user.argon2Params = argon2Params;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpiresAt = undefined;
+    // Signs out every existing session.
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
 
     await sendPasswordResetSuccessEmail(user.name, user.email);
@@ -467,7 +469,10 @@ export const changePassword = asyncHandler(
     user.protectedDEK = newProtectedDEK;
     user.argon2Salt = newArgon2Salt;
     user.argon2Params = argon2Params;
+    // Signs out every other session; this one gets a new cookie.
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
+    generateTokenAndSetCookie(res, user._id.toString(), user.tokenVersion);
 
     await sendPasswordChangeSuccessEmail(user.name, user.email);
 

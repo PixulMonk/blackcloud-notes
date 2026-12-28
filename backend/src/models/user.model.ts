@@ -15,6 +15,8 @@ export interface IUser {
     type: 'argon2id';
   };
   schemaVersion: number;
+  // Goes up when the password changes, which signs out tokens issued before.
+  tokenVersion?: number;
   subscription: string;
   lastLogin: Date;
   isVerified: boolean;
@@ -45,6 +47,7 @@ const userSchema = new Schema<IUser>(
       type: { type: String, required: true },
     },
     schemaVersion: { type: Number, required: true, default: 1 },
+    tokenVersion: { type: Number, default: 0 },
     subscription: { type: String },
     lastLogin: { type: Date, default: Date.now },
     isVerified: { type: Boolean, default: false },
