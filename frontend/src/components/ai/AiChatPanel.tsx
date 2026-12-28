@@ -69,7 +69,7 @@ function Turn({ turn }: { turn: ChatTurn }) {
   if (turn.sources?.length) {
     return (
       <div className="mr-4 text-xs text-muted-foreground">
-        <p className="mb-1">Sources</p>
+        <p className="mb-1">{turn.unread ? "Matching notes" : "Sources"}</p>
         <ul className="space-y-0.5">
           {turn.sources.map((source) => (
             <li key={source.nodeId}>

@@ -32,7 +32,8 @@ export interface LoopUi {
   finishActivity(id: string, outcome: ToolOutcome): void;
   say(text: string): void;
   // The notes the answer was based on, shown under it.
-  addSources(sources: SourceNote[]): void;
+  // `unread` when they are search matches the model only saw a passage of.
+  addSources(sources: SourceNote[], unread?: boolean): void;
 }
 
 export interface LoopOptions {
@@ -70,6 +71,8 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
   // Notes the assistant actually read, in the order it read them.
   const sources = new Map<string, SourceNote>();
 
+  const matches = new Map<string, SourceNote>();
+
   for (let round = 0; ; round++) {
     if (signal.aborted) throw new LlmError("aborted");
 
@@ -92,6 +95,7 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
         pending: false,
       });
       if (sources.size) ui.addSources([...sources.values()]);
+      else if (matches.size) ui.addSources([...matches.values()], true);
       return "answered";
     }
 
@@ -126,6 +130,9 @@ export async function runToolLoop(options: LoopOptions): Promise<LoopEnd> {
       if (signal.aborted) throw new LlmError("aborted");
       ui.finishActivity(activityId, outcome);
       if (outcome.source) sources.set(outcome.source.nodeId, outcome.source);
+      for (const match of outcome.matches ?? []) {
+        matches.set(match.nodeId, match);
+      }
       messages.push({
         role: "tool",
         toolName: call.name,

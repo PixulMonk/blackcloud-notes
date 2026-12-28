@@ -84,6 +84,7 @@ async function setup(
     activities: [] as Array<{ name: string; outcome?: ToolOutcome }>,
     said: [] as string[],
     sources: [] as Array<{ nodeId: string; title: string }>,
+    unread: false,
   };
   let n = 0;
   const ui: LoopUi = {
@@ -106,7 +107,10 @@ async function setup(
       log.activities[Number(id.slice(1))].outcome = outcome;
     },
     say: (text) => log.said.push(text),
-    addSources: (sources) => log.sources.push(...sources),
+    addSources: (sources, unread) => {
+      log.sources.push(...sources);
+      log.unread = !!unread;
+    },
   };
 
   const controller = new AbortController();
@@ -210,13 +214,14 @@ describe("sources", () => {
     expect(t.log.sources).toEqual([{ nodeId: "n1", title: "Groceries" }]);
   });
 
-  it("lists no sources when nothing was read", async () => {
+  it("lists the search matches when it answered without reading", async () => {
     const t = await setup([
-      { toolCalls: [call("search_notes", { query: "groceries" })] },
-      { content: "Found something, not read." },
+      { toolCalls: [call("search_notes", { query: "milk" })] },
+      { content: "You need milk." },
     ]);
     expect(await t.run()).toBe("answered");
-    expect(t.log.sources).toEqual([]);
+    expect(t.log.sources).toEqual([{ nodeId: "n1", title: "Groceries" }]);
+    expect(t.log.unread).toBe(true);
   });
 
   it("doesn't count a read the user declined", async () => {

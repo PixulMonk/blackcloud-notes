@@ -93,12 +93,13 @@ function makeLoopUi(): LoopUi {
         },
       });
     },
-    addSources: (sources) =>
+    addSources: (sources, unread) =>
       actions.addTurn({
         id: newId(),
         role: "assistant",
         content: "",
         sources,
+        unread,
       }),
     // Fixed text written by the app, never by the model.
     say: (content) =>

@@ -128,7 +128,11 @@ async function run(ctx: ToolContext, tool: ParsedTool): Promise<ToolOutcome> {
         total > hits.length ? `\n(${total - hits.length} more not shown)` : "";
       const note =
         titlesOnly && tool.query ? "\n(Only titles could be searched.)" : "";
-      return outcome("done", label, `${lines.join("\n")}${more}${note}`);
+      return outcome("done", label, `${lines.join("\n")}${more}${note}`, {
+        matches: hits
+          .filter((h) => h.snippet)
+          .map((h) => ({ nodeId: h.id, title: h.title })),
+      });
     }
 
     case "search_help": {

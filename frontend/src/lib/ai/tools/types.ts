@@ -28,6 +28,9 @@ export interface ToolOutcome {
   openNodeId?: string;
   // Set when the model read this note, so the answer can list it as a source.
   source?: SourceNote;
+  // Notes a search showed the model part of. Listed under the answer only when
+  // it didn't read any note in full.
+  matches?: SourceNote[];
 }
 
 // A note the assistant read while answering.
