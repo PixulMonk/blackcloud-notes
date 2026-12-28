@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AxiosError, type AxiosResponse } from "axios";
 
 vi.mock("sonner", () => ({
-  toast: { error: vi.fn(), dismiss: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
 }));
 vi.mock("@/lib/axios", () => ({
-  axiosInstance: { patch: vi.fn() },
+  axiosInstance: { patch: vi.fn(), delete: vi.fn() },
 }));
 
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ const failure = (status: number) =>
     data: {},
   } as AxiosResponse);
 
-describe("data store error toasts", () => {
+describe("data store toasts", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("keeps one toast per note when saving fails", async () => {
@@ -51,6 +51,14 @@ describe("data store error toasts", () => {
       "Couldn't archive the item.",
       undefined,
     );
+  });
+
+  it("confirms an action that removes something from view", async () => {
+    vi.mocked(axiosInstance.delete).mockResolvedValue({ data: {} });
+
+    await getDataActions().emptyTrash();
+
+    expect(toast.success).toHaveBeenCalledWith("Trash emptied.");
   });
 
   it("stays quiet on a 401, which signs the user out", async () => {

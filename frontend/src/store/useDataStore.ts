@@ -162,6 +162,7 @@ const useDataStore = create<DataState>((set) => ({
           isLoading: false,
         }));
 
+        toast.success("Permanently deleted.");
         return deletedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
@@ -275,6 +276,7 @@ const useDataStore = create<DataState>((set) => ({
           };
         });
 
+        toast.success("Moved to Trash.");
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
@@ -316,6 +318,7 @@ const useDataStore = create<DataState>((set) => ({
           };
         });
 
+        toast.success("Archived.");
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
@@ -406,6 +409,7 @@ const useDataStore = create<DataState>((set) => ({
           };
         });
 
+        toast.success("Restored.");
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
@@ -530,6 +534,7 @@ const useDataStore = create<DataState>((set) => ({
           ),
           isLoading: false,
         }));
+        toast.success("Trash emptied.");
       } catch (error) {
         handleStoreError(error, set);
         notifyError(error, "Couldn't empty the Trash.");
