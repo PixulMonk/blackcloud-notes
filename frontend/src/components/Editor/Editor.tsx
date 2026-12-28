@@ -31,7 +31,7 @@ const Editor = () => {
     selectedFileId,
   );
 
-  useEditorSync(editor, selectedFileId);
+  useEditorSync(editor, isContentReady ? selectedFileId : null);
 
   // Lets the AI chat see the open note.
   const setActiveEditor = useEditorRefStore((s) => s.setEditor);
