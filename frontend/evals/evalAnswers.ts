@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { z } from "zod";
 import { OLLAMA_URL } from "./config";
 
@@ -36,7 +38,10 @@ const AnswerEval = z
   .describe("LLM-as-a-judge evaluation of answer quality.");
 type AnswerEval = z.infer<typeof AnswerEval>;
 
-export type Judge = { provider: "ollama" | "openrouter"; model: string };
+export type Judge = {
+  provider: "ollama" | "openrouter" | "gemini";
+  model: string;
+};
 
 type JudgeMessage = { role: string; content: string };
 
@@ -49,16 +54,28 @@ async function readJson(response: Response) {
   return response.json();
 }
 
-// Free models are often busy for a few seconds, so a 429 is retried after the
-// wait the server asks for. Each try counts against the daily limit.
-const MAX_TRIES = 4;
+// Free models are often busy for a while, so a rate limit (429) or "high
+// demand" (503) is retried, after the wait the server asks for if it gives one.
+// Each try may count against the daily limit.
+const MAX_TRIES = 5;
+const BUSY = [429, 503];
+// A busy server can also just never answer.
+const TIMEOUT_MS = 90_000;
 
 async function fetchWithRetry(url: string, init: RequestInit) {
   for (let attempt = 1; ; attempt++) {
-    const response = await fetch(url, init);
-    if (response.status !== 429 || attempt === MAX_TRIES) return response;
-
-    const seconds = Number(response.headers.get("retry-after")) || 5 * attempt;
+    let seconds = 10 * attempt;
+    try {
+      const signal = AbortSignal.timeout(TIMEOUT_MS);
+      const response = await fetch(url, { ...init, signal });
+      if (!BUSY.includes(response.status) || attempt === MAX_TRIES) {
+        return response;
+      }
+      seconds = Number(response.headers.get("retry-after")) || seconds;
+    } catch (error) {
+      // No reply: timed out, or the connection failed.
+      if (attempt === MAX_TRIES) throw error;
+    }
     console.warn(`Judge is busy, retrying in ${seconds}s...`);
     await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
   }
@@ -80,43 +97,69 @@ async function askOllama(messages: JudgeMessage[], model: string) {
   return result.message.content as string;
 }
 
-async function askOpenRouter(messages: JudgeMessage[], model: string) {
-  const response = await fetchWithRetry(
-    "https://openrouter.ai/api/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0,
-        response_format: {
-          type: "json_schema",
-          json_schema: {
-            name: "answer_eval",
-            strict: true,
-            schema: z.toJSONSchema(AnswerEval),
-          },
-        },
-        // Only use providers that support everything requested above.
-        provider: { require_parameters: true },
-      }),
+// OpenRouter and Gemini take the same request shape.
+async function askCloud(
+  url: string,
+  apiKey: string | undefined,
+  messages: JudgeMessage[],
+  model: string,
+  extra: Record<string, unknown> = {},
+) {
+  const response = await fetchWithRetry(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      model,
+      messages,
+      temperature: 0,
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "answer_eval",
+          strict: true,
+          schema: z.toJSONSchema(AnswerEval),
+        },
+      },
+      ...extra,
+    }),
+  });
   const result = await readJson(response);
   return result.choices[0].message.content as string;
 }
 
-export async function evaluateAnswer(
+const askOpenRouter = (messages: JudgeMessage[], model: string) =>
+  askCloud(
+    "https://openrouter.ai/api/v1/chat/completions",
+    process.env.OPENROUTER_API_KEY,
+    messages,
+    model,
+    // Only use providers that support everything requested.
+    { provider: { require_parameters: true } },
+  );
+
+const askGemini = (messages: JudgeMessage[], model: string) =>
+  askCloud(
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    process.env.GEMINI_API_KEY,
+    messages,
+    model,
+  );
+
+const askers = {
+  ollama: askOllama,
+  openrouter: askOpenRouter,
+  gemini: askGemini,
+};
+
+function buildMessages(
   query: string,
   referenceAnswer: string,
   generatedAnswer: string,
-  judge: Judge,
-) {
-  const judgeMessages = [
+): JudgeMessage[] {
+  return [
     {
       role: "system",
       content:
@@ -140,8 +183,24 @@ export async function evaluateAnswer(
     `,
     },
   ];
+}
 
-  const ask = judge.provider === "ollama" ? askOllama : askOpenRouter;
-  const text = await ask(judgeMessages, judge.model);
+// Changes whenever the prompt or schema does, so old verdicts aren't reused.
+export const RUBRIC = createHash("sha256")
+  .update(
+    JSON.stringify([buildMessages("", "", ""), z.toJSONSchema(AnswerEval)]),
+  )
+  .digest("hex")
+  .slice(0, 12);
+
+export async function evaluateAnswer(
+  query: string,
+  referenceAnswer: string,
+  generatedAnswer: string,
+  judge: Judge,
+) {
+  const judgeMessages = buildMessages(query, referenceAnswer, generatedAnswer);
+
+  const text = await askers[judge.provider](judgeMessages, judge.model);
   return AnswerEval.parse(JSON.parse(text));
 }
