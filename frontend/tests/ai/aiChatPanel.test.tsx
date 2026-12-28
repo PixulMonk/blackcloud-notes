@@ -46,11 +46,11 @@ const reply = (text: string) => () =>
   streamResponse([line(text), line("", true)]);
 
 // Stays open until aborted, after sending one piece.
-const hang = (init?: RequestInit) =>
+const hang = (init?: RequestInit, text = "half an ans") =>
   new Response(
     new ReadableStream({
       start(controller) {
-        controller.enqueue(new TextEncoder().encode(line("half an ans")));
+        controller.enqueue(new TextEncoder().encode(line(text)));
         init?.signal?.addEventListener("abort", () =>
           controller.error(new DOMException("aborted", "AbortError")),
         );
@@ -147,6 +147,23 @@ describe("AiChatPanel", () => {
     expect(document.querySelector("script")).toBeNull();
     expect(document.body.innerHTML).not.toContain("evil.example");
     expect(document.body.innerHTML).not.toContain("javascript:");
+  });
+
+  it("formats a reply while it is still streaming, with the same limits", async () => {
+    mockFetch((_url, init) =>
+      hang(init, "**bold** ![x](https://evil.example/p.png) and mor"),
+    );
+    open();
+    type("q");
+    send();
+
+    await waitFor(() =>
+      expect(document.querySelector("strong")?.textContent).toBe("bold"),
+    );
+    // Not finished yet.
+    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
+    expect(document.querySelector("img")).toBeNull();
+    expect(document.body.innerHTML).not.toContain("evil.example");
   });
 
   it("Stop aborts the request and keeps the partial reply", async () => {

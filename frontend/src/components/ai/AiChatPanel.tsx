@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   AlertCircle,
   Ban,
@@ -120,15 +126,7 @@ function Turn({ turn }: { turn: ChatTurn }) {
         <p className="text-xs text-muted-foreground">Working…</p>
       )}
 
-      {/* While streaming, plain text; formatted once the reply is complete. */}
-      {turn.content &&
-        (turn.pending ? (
-          <p className="whitespace-pre-wrap break-words text-sm">
-            {turn.content}
-          </p>
-        ) : (
-          <RichText markdown={turn.content} />
-        ))}
+      {turn.content && <RichText markdown={turn.content} />}
 
       {turn.stopped && (
         <p className="text-xs text-muted-foreground">Stopped.</p>
@@ -211,9 +209,12 @@ export default function AiChatPanel() {
   // Closing the panel stops anything still being written.
   useEffect(() => () => stopChat(), []);
 
+  // Replies are formatted a render late (see RichText), so scroll again once
+  // that has caught up.
+  const formatted = useDeferredValue(messages);
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
-  }, [messages, notice, approval]);
+  }, [messages, formatted, notice, approval]);
 
   const send = () => {
     if (!draft.trim() || busy || !settings.model) return;

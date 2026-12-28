@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from "react";
+import { memo, useDeferredValue, useMemo, type ReactNode } from "react";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 
 import { editorExtensions } from "@/lib/editor/extensions";
@@ -11,9 +11,12 @@ import { parseModelMarkdown } from "@/lib/ai/markdown";
 // default dark theme sets the .dark class, so the other dark themes would
 // otherwise get Typography's light-mode grays.
 function RichText({ markdown }: { markdown: string }) {
+  // A streaming reply changes many times a second and is re-read as a whole
+  // each time, so React may skip updates when formatting falls behind.
+  const source = useDeferredValue(markdown);
   const element = useMemo<ReactNode>(() => {
     try {
-      const { blocks } = parseModelMarkdown(markdown);
+      const { blocks } = parseModelMarkdown(source);
       if (!blocks.length) return null;
       return renderToReactElement({
         extensions: editorExtensions,
@@ -22,13 +25,11 @@ function RichText({ markdown }: { markdown: string }) {
     } catch {
       return null;
     }
-  }, [markdown]);
+  }, [source]);
 
   // If it can't be formatted, show the text as written.
   if (element === null) {
-    return (
-      <p className="whitespace-pre-wrap break-words text-sm">{markdown}</p>
-    );
+    return <p className="whitespace-pre-wrap break-words text-sm">{source}</p>;
   }
   return (
     <div className="prose prose-sm ai-prose max-w-none break-words">
