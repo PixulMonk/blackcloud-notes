@@ -74,6 +74,7 @@ function AccountSection() {
     if (success) {
       clearKeys();
       navigate("/login");
+      toast.success("Account deleted.");
     } else {
       throw new Error(error ?? "Failed to delete account");
     }
