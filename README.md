@@ -38,6 +38,18 @@ To maximize user privacy, all critical operations—including key generation, en
 
   Summarize, rewrite and chat using a model running on your own machine through [Ollama](https://ollama.com). Off by default, and nothing is sent to BlackCloud's servers or any cloud service
 
+### Local AI in action
+
+Both recordings run on a local model, with typing and waiting sped up.
+
+**Ask about your notes.** The assistant lists its sources. It can also be set to ask before it searches or reads, as shown here.
+
+![Asking the assistant when the checkout work is due](docs/demos/ai-chat.gif)
+
+**Clean up rough notes.** You review the changes before anything is applied.
+
+![Rewriting rough meeting notes into headings and bullet points](docs/demos/ai-rewrite.gif)
+
 ## Threat Model
 
 BlackCloud aims to protect against server breaches and DB leaks. Currently, it does not protect against a compromised client and malicious JS injections. If the client environment is compromised (e.g., XSS, malicious extensions, or supply chain attacks), all guarantees are void.
