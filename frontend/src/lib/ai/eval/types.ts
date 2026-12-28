@@ -22,6 +22,19 @@ export interface Query {
   answerable: boolean;
 }
 
+export interface ReferenceAnswer {
+  id: string; // "q01", matches Query.id
+  query: string;
+  reference: string;
+}
+
+export interface GeneratedAnswer {
+  id: string; // "q01", matches Query.id
+  model: string;
+  retrievedIds: string[]; // the notes the model was given
+  answer: string;
+}
+
 export type EvalResult = {
   mrr: number;
   ndcg: number;
