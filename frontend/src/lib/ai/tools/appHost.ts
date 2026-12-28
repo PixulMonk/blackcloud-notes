@@ -17,11 +17,18 @@ const dek = (): Uint8Array => {
   return key;
 };
 
+// The editor is read-only until its note has loaded. Until then it doesn't hold
+// that note's text, so it must not be read from or saved.
+const loadedEditor = () => {
+  const editor = getActiveEditor();
+  return editor && !editor.isDestroyed && editor.isEditable ? editor : null;
+};
+
 export function createAppNoteHost(): NoteHost {
   return {
     tree: getDataTree,
     openFileId: () => getTreeUIState().selectedFileId,
-    editor: getActiveEditor,
+    editor: loadedEditor,
 
     async fetchCipher(fileId) {
       const note = await getDataActions().fetchNoteQuiet(fileId);
@@ -66,9 +73,9 @@ export function createAppNoteHost(): NoteHost {
     },
 
     async flushOpenNote() {
-      const editor = getActiveEditor();
+      const editor = loadedEditor();
       const fileId = getTreeUIState().selectedFileId;
-      if (!editor || editor.isDestroyed || !fileId) return;
+      if (!editor || !fileId) return;
       const { setSyncing, updateNote } = getDataActions();
       await saveNoteContent(editor.getJSON(), fileId, dek(), {
         setSyncing,

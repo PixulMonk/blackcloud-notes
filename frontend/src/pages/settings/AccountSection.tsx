@@ -15,6 +15,7 @@ import { toBase64 } from "@/lib/crypto/crypto-utils";
 import { useDataEncryptionKey, useVaultActions } from "@/store/useVaultStore";
 import { PasswordConfirmDialog } from "@/components/dialog/PasswordConfirmDialog";
 import { ChangePasswordDialog } from "@/components/dialog/ChangePasswordDialog";
+import { toast } from "sonner";
 
 function AccountSection() {
   const navigate = useNavigate();
@@ -73,6 +74,7 @@ function AccountSection() {
     if (success) {
       clearKeys();
       navigate("/login");
+      toast.success("Account deleted.");
     } else {
       throw new Error(error ?? "Failed to delete account");
     }
@@ -126,6 +128,7 @@ function AccountSection() {
       // Update in-memory KEK to match what's now stored server-side;
       // DEK is unchanged so vault stays unlocked, no re-login needed
       setKeys(newKeyEncryptionKey, dataEncryptionKey);
+      toast.success("Password changed. Other devices were signed out.");
     } else {
       throw new Error(result.error ?? "Failed to change password");
     }

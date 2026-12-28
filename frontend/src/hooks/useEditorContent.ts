@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { type Editor } from "@tiptap/react";
+import { toast } from "sonner";
 
 import { useData, useDataActions } from "@/store/useDataStore";
 import { useDataEncryptionKey } from "@/store/useVaultStore";
@@ -10,7 +11,10 @@ const useEditorContent = (
   selectedFileId: string | null,
 ) => {
   const [showSkeleton, setShowSkeleton] = useState(false);
-  const [isContentReady, setIsContentReady] = useState(false);
+  const [loadedFileId, setLoadedFileId] = useState<string | null>(null);
+  // Only true once this note's content is in the editor. Editing and autosave
+  // wait for it, so a failed load can't overwrite the note with an empty one.
+  const isContentReady = !!selectedFileId && loadedFileId === selectedFileId;
 
   const { isFetchingContent } = useData();
 
@@ -27,19 +31,25 @@ const useEditorContent = (
   }, [isFetchingContent]);
 
   useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setEditable(isContentReady, false);
+  }, [editor, isContentReady]);
+
+  useEffect(() => {
     if (!selectedFileId || !editor || editor.isDestroyed) return;
 
     let cancelled = false;
-    setIsContentReady(false);
+    setLoadedFileId(null);
     editor.commands.clearContent();
 
     const loadContent = async () => {
       try {
         const content = await fetchNodeContent(selectedFileId);
-        if (cancelled || editor.isDestroyed) return;
+        // A failed request returns null, and the store has already said so.
+        if (cancelled || editor.isDestroyed || !content) return;
 
-        if (!content?.encryptedContent) {
-          setIsContentReady(true);
+        if (!content.encryptedContent) {
+          setLoadedFileId(selectedFileId);
           return;
         }
 
@@ -53,11 +63,11 @@ const useEditorContent = (
         if (cancelled || editor.isDestroyed) return;
 
         editor.commands.setContent(JSON.parse(decrypted));
-        setIsContentReady(true);
+        setLoadedFileId(selectedFileId);
       } catch (error) {
         if (!cancelled) {
           console.error("Failed to load note content:", error);
-          setIsContentReady(true);
+          toast.error("Couldn't load the note.");
         }
       }
     };
