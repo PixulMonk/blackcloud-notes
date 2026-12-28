@@ -206,6 +206,24 @@ describe("getNoteRetriever", () => {
     expect(decrypt).toHaveBeenCalledTimes(1);
   });
 
+  it("should embed the folder name, and again when the folder is renamed", async () => {
+    const fake = await makeFakeHost({
+      folders: [{ id: "d1", title: "Lisbon trip" }],
+      notes: [{ ...seed()[0], parentId: "d1" }, seed()[1]],
+    });
+    hosts.push(fake);
+    const { provider, embed } = makeProvider();
+
+    await getNoteRetriever(fake.host, provider, MODEL);
+    expect(textsOf(embed, 0).join()).toContain("Lisbon trip / Groceries");
+
+    fake.host.tree().find((n) => n._id === "d1")!.title = "Porto trip";
+    await getNoteRetriever(fake.host, provider, MODEL);
+
+    expect(textsOf(embed, 1)).toHaveLength(1);
+    expect(textsOf(embed, 1)[0]).toContain("Porto trip / Groceries");
+  });
+
   it("should embed everything again when the model changes", async () => {
     const host = await hostWith(seed());
     const { provider, embed } = makeProvider();

@@ -1,4 +1,4 @@
-import { listFiles } from "../tools/noteAccess";
+import { listFiles, type FileEntry } from "../tools/noteAccess";
 import type { NoteHost } from "../tools/types";
 import {
   embedNotes,
@@ -12,24 +12,23 @@ import { subscribeToAiEnabled } from "@/store/useAiSettingsStore";
 import { subscribeToUserId } from "@/store/useAuthStore";
 import { subscribeToVaultLock } from "@/store/useVaultStore";
 
-export function treeFingerprint(host: NoteHost, model: string): string {
-  const files = listFiles(host);
-  const lines = files
-    .map(({ node }) => `${node._id}|${node.title}|${node.updatedAt ?? ""}`)
-    .sort();
-
-  return [model, ...lines].join("\n");
-}
-
 // What was embedded for one note, and what it was built from. If the note's
-// title or updatedAt differ later, these vectors are stale.
+// title, folder or updatedAt differ later, these vectors are stale.
 interface NoteEntry {
   stamp: string;
   chunks: IndexedChunk[];
 }
 
-const stampOf = (node: { title: string; updatedAt?: string }) =>
-  `${node.title}|${node.updatedAt ?? ""}`;
+const stampOf = ({ node, path }: FileEntry) =>
+  `${path}|${node.title}|${node.updatedAt ?? ""}`;
+
+export function treeFingerprint(host: NoteHost, model: string): string {
+  const lines = listFiles(host)
+    .map((file) => `${file.node._id}|${stampOf(file)}`)
+    .sort();
+
+  return [model, ...lines].join("\n");
+}
 
 interface Build {
   retriever: ScoredRetriever;
@@ -56,7 +55,7 @@ async function build(
   const files = listFiles(host);
   const stale = new Set(
     files
-      .filter(({ node }) => previous.get(node._id)?.stamp !== stampOf(node))
+      .filter((file) => previous.get(file.node._id)?.stamp !== stampOf(file))
       .map(({ node }) => node._id),
   );
 
@@ -68,13 +67,14 @@ async function build(
   for (const chunk of embedded) fresh.get(chunk.id)?.push(chunk);
 
   const entries = new Map<string, NoteEntry>();
-  for (const { node } of files) {
+  for (const file of files) {
+    const { node } = file;
     const reused = stale.has(node._id) ? undefined : previous.get(node._id);
     if (reused) {
       entries.set(node._id, reused);
     } else if (fresh.has(node._id)) {
       entries.set(node._id, {
-        stamp: stampOf(node),
+        stamp: stampOf(file),
         chunks: fresh.get(node._id) ?? [],
       });
     }

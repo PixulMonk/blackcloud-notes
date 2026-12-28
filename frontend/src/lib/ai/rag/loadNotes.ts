@@ -18,11 +18,12 @@ export async function loadIndexableNotes(
   const cipherFor = async (fileId: string) => byFile.get(fileId) ?? null;
 
   const notes = await Promise.all(
-    files.map(async ({ node }) => {
+    files.map(async ({ node, path }): Promise<IndexableNote | null> => {
       try {
         return {
           id: node._id,
           title: node.title,
+          ...(path && { path }),
           markdown: await readMarkdown(host, node, cipherFor),
         };
       } catch {

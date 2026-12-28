@@ -19,6 +19,9 @@ export interface IndexableNote {
   id: string;
   title: string;
   markdown: string;
+  // The folders the note is in, e.g. "Personal / Lisbon trip". Embedded with
+  // the title, so a note is found by what its folder says it belongs to.
+  path?: string;
 }
 
 export interface ChunkOptions {

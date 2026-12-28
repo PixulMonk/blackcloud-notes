@@ -26,6 +26,9 @@ export interface IndexedChunk {
   embedding: number[];
 }
 
+const embeddedTitle = ({ title, path }: IndexableNote) =>
+  path ? `${path} / ${title}` : title;
+
 // Splits notes into chunks and embeds them, all in one request to the model.
 // This is the slow step.
 export async function embedNotes(
@@ -38,7 +41,7 @@ export async function embedNotes(
     chunkForEmbedding(note.markdown).map((text) => ({
       noteId: note.id,
       chunk: text,
-      text: `${prefixes.document}${note.title}\n${text}`,
+      text: `${prefixes.document}${embeddedTitle(note)}\n${text}`,
     })),
   );
   if (!entries.length) return [];
