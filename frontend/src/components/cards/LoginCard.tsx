@@ -50,7 +50,7 @@ export default function LoginCard() {
         throw new Error('Failed to fetch login metadata from the database');
       }
 
-      const { argon2Salt, protectedDEK, argon2Params } = loginMetaData;
+      const { argon2Salt, argon2Params } = loginMetaData;
 
       const { authToken, keyEncryptionKey } = await deriveKeysForLogin(
         password,
@@ -58,9 +58,9 @@ export default function LoginCard() {
         argon2Params,
       );
 
-      const success = await login(email, authToken);
+      const protectedDEK = await login(email, authToken);
 
-      if (success) {
+      if (protectedDEK) {
         const dataEncryptionKey = await decryptAESGCMBytes(
           protectedDEK,
           keyEncryptionKey,
@@ -70,7 +70,7 @@ export default function LoginCard() {
         navigate('/');
       }
 
-      if (!success) {
+      if (!protectedDEK) {
         clearKeys();
       }
     } catch (error: unknown) {
