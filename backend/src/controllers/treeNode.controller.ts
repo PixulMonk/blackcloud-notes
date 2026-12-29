@@ -15,6 +15,7 @@ import { Note } from "../models/note.model";
 import {
   deleteNodeChildren,
   updateNodeAndChildrenRecursively,
+  wouldCreateLoop,
 } from "../utils/treeHelpers";
 
 export const getAllTreeNodes = asyncHandler(
@@ -212,10 +213,17 @@ export const updateTreeNode = asyncHandler(
       });
     }
 
-    if (parentId && parentId.toString() === treeNodeId.toString()) {
+    if (
+      parentId &&
+      (await wouldCreateLoop(
+        treeNodeId,
+        parentId.toString(),
+        req.user._id.toString(),
+      ))
+    ) {
       return res.status(400).json({
         success: false,
-        message: "A node cannot be its own parent",
+        message: "A folder cannot be moved inside itself",
       });
     }
 

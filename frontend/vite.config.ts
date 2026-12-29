@@ -37,6 +37,9 @@ export default defineConfig(({ mode }) => {
     },
     optimizeDeps: {
       exclude: ["argon2-browser"],
+      // Found only when the chat first loads it, and pre-bundling it that late
+      // reloads the page, which locks the vault.
+      include: ["@tiptap/static-renderer/pm/markdown"],
     },
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),

@@ -6,6 +6,8 @@ import useEditorSetup from "@/hooks/useEditorSetup";
 import useEditorContent from "@/hooks/useEditorContent";
 import useEditorSync from "@/hooks/useEditorSync";
 import { useTreeUI } from "@/store/useTreeUIStore";
+import { useData } from "@/store/useDataStore";
+import { flattenNode } from "@/lib/tree/treeHelpers";
 import { useEditorRefStore } from "@/store/useEditorRefStore";
 
 import MenuBar from "./MenuBar";
@@ -24,7 +26,13 @@ const formatDate = (iso?: string) => {
 };
 
 const NoteEditor = () => {
-  const { selectedFileId, selectedNode } = useTreeUI();
+  const { selectedFileId } = useTreeUI();
+  const { tree } = useData();
+  // Read from the tree, so the dates follow saves. The selection only holds a
+  // snapshot, and may be a folder while this note is still open.
+  const openNote = tree
+    .flatMap(flattenNode)
+    .find((node) => node.fileId === selectedFileId);
   const editor = useEditorSetup();
   const [isFocused, setIsFocused] = useState(false);
   const { showSkeleton, isFetchingContent, isContentReady } = useEditorContent(
@@ -67,14 +75,22 @@ const NoteEditor = () => {
               <SyncingIndicator />
             </div>
             {/* Metadata row */}
-            {selectedNode?.createdAt && (
+            {openNote?.createdAt && (
               <div className="flex items-center gap-4 mb-6 text-xs text-muted-foreground">
                 <span>
                   Created{" "}
                   <span className="text-foreground/70">
-                    {formatDate(selectedNode.createdAt)}
+                    {formatDate(openNote.createdAt)}
                   </span>
                 </span>
+                {openNote.updatedAt && (
+                  <span>
+                    Updated{" "}
+                    <span className="text-foreground/70">
+                      {formatDate(openNote.updatedAt)}
+                    </span>
+                  </span>
+                )}
               </div>
             )}
 
