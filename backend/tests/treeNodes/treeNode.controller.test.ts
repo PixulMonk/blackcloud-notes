@@ -17,6 +17,7 @@ import { Note } from '../../src/models/note.model';
 import {
   deleteNodeChildren,
   updateNodeAndChildrenRecursively,
+  wouldCreateLoop,
 } from '../../src/utils/treeHelpers';
 
 jest.mock('../../src/models/treeNode.model');
@@ -238,14 +239,15 @@ describe('TreeNode Controller', () => {
         expect(body.message).toBe('Cannot update a deleted node');
       });
 
-      test('returns 400 when node is set as its own parent', async () => {
+      test('returns 400 when the move would create a folder loop', async () => {
+        (wouldCreateLoop as jest.Mock).mockResolvedValueOnce(true);
         req = buildReq({ body: { parentId: mockNodeId.toString() } });
         await updateTreeNode(req as any, res as any, next);
         await flushPromises();
 
         expect(res.status).toHaveBeenCalledWith(400);
         const body = (res.json as jest.Mock).mock.calls[0][0];
-        expect(body.message).toBe('A node cannot be its own parent');
+        expect(body.message).toBe('A folder cannot be moved inside itself');
       });
 
       test('returns 400 when node is both deleted and archived', async () => {
