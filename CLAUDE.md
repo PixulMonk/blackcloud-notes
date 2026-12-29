@@ -37,7 +37,7 @@ npm run seed                    # tsx src/scripts/seed.ts
 
 - Backend tests need the `JWT_SECRET`, `SALT_HMAC_SECRET`, and `RESEND_API_KEY` env vars. Any dummy values work (CI uses fakes, see `.github/workflows/test.yml`). Backend jest maps `@blackcloud/shared` to `shared/src` directly, so it doesn't need the shared build.
 - Backend env template: `backend/.env.example`. `EMAIL_PROVIDER=maildev` sends mail to the local maildev instance started by `npm run dev`, and `resend` is used in production.
-- The `.js` files next to `.ts` files in `backend/tests/` and `backend/src/mailer/` are stale compiled artifacts. Edit only the `.ts` files. Jest only matches `*.test.ts`, and `npm test` uses `jest.config.ts`, not `jest.config.js`.
+- The `.js` files next to `.ts` files in `backend/tests/` are stale compiled artifacts. Edit only the `.ts` files. Jest only matches `*.test.ts`, and `npm test` uses `jest.config.ts`, not `jest.config.js`.
 - The frontend version (`frontend/package.json` `version`) is injected as `__APP_VERSION__`. Releases bump it with a `chore: bump version to X.Y.Z` commit.
 
 ## Architecture

@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 
 import asyncHandler from "../utils/asyncHandler";
+import { isText } from "../utils/isText";
 import { sendSupportContactEmail } from "../mailer/emails";
 import {
   SubmitSupportRequest,
@@ -22,7 +23,7 @@ export const submitSupportRequest = asyncHandler(
       throw new Error("User email not found");
     }
 
-    if (!subject || !message) {
+    if (!isText(subject) || !isText(message)) {
       throw new Error("Subject and message are required");
     }
 

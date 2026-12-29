@@ -178,7 +178,6 @@ describe('Resend Verification Email Controller', () => {
       await new Promise(process.nextTick);
 
       expect(sendVerificationEmail).toHaveBeenCalledWith(
-        mockUser.name,
         mockUser.email,
         mockUser.verificationToken,
       );
