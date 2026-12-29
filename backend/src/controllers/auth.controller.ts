@@ -25,7 +25,6 @@ import {
   LoginMetadataRequest,
   LoginMetaDataResponse,
   LoginRequest,
-  ResendVerificationEmailRequest,
   LoginResponse,
   ProtectedDEKResponse,
   ResendEmailResponse,
@@ -163,10 +162,13 @@ export const getLoginMetadata = asyncHandler(
     const user = await User.findOne({ email });
 
     if (!user) {
+      // 16 bytes, the length the client generates, so it looks like a real one.
       const fakeSalt = crypto
         .createHmac("sha256", process.env.SALT_HMAC_SECRET!)
         .update(email)
-        .digest("base64");
+        .digest()
+        .subarray(0, 16)
+        .toString("base64");
 
       res.status(200).json({
         success: true,
@@ -500,17 +502,9 @@ export const changePassword = asyncHandler(
 );
 
 export const resendVerificationEmail = asyncHandler(
-  async (
-    req: Request<{}, ResendEmailResponse, ResendVerificationEmailRequest>,
-    res: Response<ResendEmailResponse>,
-  ): Promise<void> => {
-    const { email } = req.body;
-
-    if (!isText(email)) {
-      throw new Error("Email is required");
-    }
-
-    const user = await User.findOne({ email });
+  async (req: Request, res: Response<ResendEmailResponse>): Promise<void> => {
+    // Acts on the signed-in account only, so it says nothing about other emails.
+    const user = await User.findById(req.user!._id);
 
     if (!user) {
       throw new Error("User not found");

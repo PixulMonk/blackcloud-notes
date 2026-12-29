@@ -61,6 +61,8 @@ describe('Get Login Metadata Controller', () => {
         'argon2Salt',
         'success',
       ]);
+      // the client generates 16-byte salts
+      expect(Buffer.from(body.argon2Salt, 'base64')).toHaveLength(16);
     });
 
     test('returns the same fake salt for the same email if user does not exist', async () => {

@@ -51,6 +51,7 @@ router.post(
 router.post(
   "/resend-verification",
   resendVerificationLimiter,
+  protectRoute,
   resendVerificationEmail,
 );
 

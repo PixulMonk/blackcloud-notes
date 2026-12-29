@@ -85,10 +85,6 @@ export interface ChangePasswordRequest {
   argon2Params: Argon2Params;
 }
 
-export interface ResendVerificationEmailRequest {
-  email: string;
-}
-
 export interface UpdateUserRequest {
   name?: string; // add more editable fields here later
 }

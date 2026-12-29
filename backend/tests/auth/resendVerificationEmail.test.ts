@@ -22,16 +22,8 @@ describe('Resend Verification Email Controller', () => {
   let next: jest.Mock;
   let mockUser: any;
 
-  const buildReq = (overrides = {}): Partial<Request> => ({
-    body: {
-      email: 'test@example.com',
-      ...overrides,
-    },
-  });
-
   beforeEach(() => {
     jest.clearAllMocks();
-    req = buildReq();
     res = buildRes();
     next = jest.fn();
 
@@ -46,7 +38,8 @@ describe('Resend Verification Email Controller', () => {
       save: jest.fn().mockResolvedValue(undefined),
     };
 
-    (User.findOne as jest.Mock).mockResolvedValue(mockUser);
+    req = { body: {}, user: mockUser };
+    (User.findById as jest.Mock).mockResolvedValue(mockUser);
     (sendVerificationEmail as jest.Mock).mockResolvedValue(undefined);
     (getProgressiveCooldown as jest.Mock).mockReturnValue(30_000);
     (shouldResetAttempts as jest.Mock).mockReturnValue(false);
@@ -56,24 +49,18 @@ describe('Resend Verification Email Controller', () => {
     });
   });
 
-  describe('input validation', () => {
-    test('throws when email is not provided', async () => {
-      req = buildReq({ email: undefined });
-      await resendVerificationEmail(req as Request, res as Response, next);
-      await new Promise(process.nextTick);
-
-      expect(next).toHaveBeenCalledWith(expect.any(Error));
-      expect(next.mock.calls[0][0].message).toBe('Email is required');
-    });
-  });
-
   describe('user validation', () => {
-    test('throws when user is not found', async () => {
-      (User.findOne as jest.Mock).mockResolvedValue(null);
+    test('acts on the signed-in user, not an email in the request', async () => {
+      req.body = { email: 'someone-else@example.com' };
       await resendVerificationEmail(req as Request, res as Response, next);
       await new Promise(process.nextTick);
 
-      expect(next.mock.calls[0][0].message).toBe('User not found');
+      expect(User.findOne).not.toHaveBeenCalled();
+      expect(User.findById).toHaveBeenCalledWith(mockUser._id);
+      expect(sendVerificationEmail).toHaveBeenCalledWith(
+        mockUser.email,
+        mockUser.verificationToken,
+      );
     });
 
     test('throws when user is already verified', async () => {

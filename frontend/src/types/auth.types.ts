@@ -31,7 +31,7 @@ export interface AuthStateActions {
   ) => Promise<LoginMetaDetaResponse | undefined>;
   getProtectedDEK: () => Promise<string | undefined>;
   verifyEmail: (verificationCode: string) => Promise<boolean>;
-  resendVerificationEmail: (email: string) => Promise<ResendEmailResponse>;
+  resendVerificationEmail: () => Promise<ResendEmailResponse>;
   checkAuth: () => Promise<void>;
   logout: () => Promise<void>;
   forgotPassword: (email: string) => Promise<ResendEmailResponse>;

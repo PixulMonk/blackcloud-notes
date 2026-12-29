@@ -22,7 +22,7 @@ describe('Protected DEK', () => {
     });
   });
 
-  test.each(['/protected-dek'])(
+  test.each(['/protected-dek', '/resend-verification'])(
     '%s requires a session',
     (path) => {
       const layer = (router as any).stack.find(

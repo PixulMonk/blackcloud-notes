@@ -161,13 +161,11 @@ const useAuthStore = create<AuthState>((set) => ({
         return false;
       }
     },
-    resendVerificationEmail: async (email) => {
+    resendVerificationEmail: async () => {
       set({ isLoading: true, error: null });
 
       try {
-        const response = await axiosInstance.post("auth/resend-verification", {
-          email,
-        });
+        const response = await axiosInstance.post("auth/resend-verification");
 
         set({
           message: response.data.message,
