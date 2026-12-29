@@ -24,10 +24,12 @@ export interface AuthStateActions {
     argon2Salt: Uint8Array,
     argon2Params: Argon2Params,
   ) => Promise<boolean>;
-  login: (email: string, authToken: Uint8Array) => Promise<boolean>;
+  // Resolves to the protected DEK, or undefined if sign-in failed.
+  login: (email: string, authToken: Uint8Array) => Promise<string | undefined>;
   getLoginMetadata: (
     email: string,
   ) => Promise<LoginMetaDetaResponse | undefined>;
+  getProtectedDEK: () => Promise<string | undefined>;
   verifyEmail: (verificationCode: string) => Promise<boolean>;
   resendVerificationEmail: (email: string) => Promise<ResendEmailResponse>;
   checkAuth: () => Promise<void>;

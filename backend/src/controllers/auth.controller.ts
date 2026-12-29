@@ -26,6 +26,8 @@ import {
   LoginMetaDataResponse,
   LoginRequest,
   ResendVerificationEmailRequest,
+  LoginResponse,
+  ProtectedDEKResponse,
   ResendEmailResponse,
   ResetPasswordParams,
   ResetPasswordRequest,
@@ -166,14 +168,10 @@ export const getLoginMetadata = asyncHandler(
         .update(email)
         .digest("base64");
 
-      const fakeBinaryBlob = crypto.randomBytes(12 + 32 + 16);
-      const fakeBlobBase64 = fakeBinaryBlob.toString("base64");
-
       res.status(200).json({
         success: true,
         argon2Salt: fakeSalt,
         argon2Params: ENCRYPTION_CONFIG.argon2,
-        protectedDEK: fakeBlobBase64,
       });
 
       return;
@@ -183,15 +181,24 @@ export const getLoginMetadata = asyncHandler(
       success: true,
       argon2Salt: user.argon2Salt,
       argon2Params: user.argon2Params,
-      protectedDEK: user.protectedDEK,
     });
+  },
+);
+
+// For unlocking the vault in a session that is already signed in. The wrapped
+// DEK lets someone guess the password offline, so it is never public.
+export const getProtectedDEK = asyncHandler(
+  async (req: Request, res: Response<ProtectedDEKResponse>): Promise<void> => {
+    res
+      .status(200)
+      .json({ success: true, protectedDEK: req.user!.protectedDEK });
   },
 );
 
 export const login = asyncHandler(
   async (
-    req: Request<{}, AuthResponse, LoginRequest>,
-    res: Response<AuthResponse>,
+    req: Request<{}, LoginResponse, LoginRequest>,
+    res: Response<LoginResponse>,
   ): Promise<void> => {
     const { email, authToken } = req.body;
 
@@ -237,6 +244,7 @@ export const login = asyncHandler(
       success: true,
       message: "Logged in successfully",
       user: sanitizedUser,
+      protectedDEK: user.protectedDEK,
     });
   },
 );

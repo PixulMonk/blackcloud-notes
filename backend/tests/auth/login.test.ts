@@ -89,6 +89,15 @@ describe('Login Controller', () => {
   });
 
   describe('response serialization and sanitization', () => {
+    test('returns the protected DEK once the password is verified', async () => {
+      mockUser.protectedDEK = 'wrapped-dek';
+      await login(req as Request, res as Response, next);
+      await new Promise(process.nextTick);
+
+      const body = (res.json as jest.Mock).mock.calls[0][0];
+      expect(body.protectedDEK).toBe('wrapped-dek');
+    });
+
     const sensitiveFields = [
       'hashedAuthToken',
       'protectedDEK',

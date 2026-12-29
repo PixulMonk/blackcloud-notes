@@ -32,7 +32,7 @@ export default function UnlockVaultCard() {
   const [isLoading, setIsLoading] = useState(false);
 
   const { user } = useAuth();
-  const { getLoginMetadata, logout } = useAuthActions();
+  const { getLoginMetadata, getProtectedDEK, logout } = useAuthActions();
   const { setKeys, clearKeys } = useVaultActions();
 
   // redirect back to where they came from, or home
@@ -48,13 +48,14 @@ export default function UnlockVaultCard() {
         throw new Error('No active session found. Please log in again.');
       }
 
-      // fetch salt + protectedDEK — same as login but no auth step
+      // salt + params as at login; the protected DEK needs the session
       const loginMetaData = await getLoginMetadata(user.email);
-      if (!loginMetaData) {
+      const protectedDEK = await getProtectedDEK();
+      if (!loginMetaData || !protectedDEK) {
         throw new Error('Failed to fetch vault metadata.');
       }
 
-      const { argon2Salt, protectedDEK, argon2Params } = loginMetaData;
+      const { argon2Salt, argon2Params } = loginMetaData;
 
       // re-derive KEK from password + salt
       const { keyEncryptionKey } = await deriveKeysForLogin(

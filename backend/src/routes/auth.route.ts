@@ -3,6 +3,7 @@ import {
   signup,
   login,
   getLoginMetadata,
+  getProtectedDEK,
   logout,
   verifyEmail,
   forgotPassword,
@@ -30,6 +31,7 @@ const router = express.Router();
 
 router.get("/check-auth", protectRoute, checkAuth);
 router.post("/getLoginMetadata", loginMetadataLimiter, getLoginMetadata);
+router.get("/protected-dek", protectRoute, getProtectedDEK);
 router.post("/signup", signupLimiter, signup);
 router.post("/login", loginLimiter, login);
 router.post("/logout", logout);

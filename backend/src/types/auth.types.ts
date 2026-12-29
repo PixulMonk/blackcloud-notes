@@ -39,12 +39,19 @@ export interface LoginMetadataRequest {
 export interface LoginMetaDataResponse extends AuthResponse {
   argon2Salt: string; // base64
   argon2Params: Argon2Params;
-  protectedDEK: string; // base64 — IV ‖ ciphertext ‖ tag
 }
 
 export interface LoginRequest {
   email: string;
   authToken: string;
+}
+
+export interface LoginResponse extends AuthResponse {
+  protectedDEK?: string; // base64 — IV ‖ ciphertext ‖ tag
+}
+
+export interface ProtectedDEKResponse extends SimpleResponse {
+  protectedDEK: string; // base64 — IV ‖ ciphertext ‖ tag
 }
 
 export interface VerifyEmailRequest {
