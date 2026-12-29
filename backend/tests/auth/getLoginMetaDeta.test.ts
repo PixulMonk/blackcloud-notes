@@ -47,8 +47,22 @@ describe('Get Login Metadata Controller', () => {
         success: true,
         argon2Salt: 'base64encodedSalt==',
         argon2Params: mockUser.argon2Params,
-        protectedDEK: mockUser.protectedDEK,
       });
+    });
+
+    test('answers for an unknown email in the same shape as a real one', async () => {
+      const req = { body: { email: 'nobody@example.com' } };
+      await getLoginMetadata(req as Request, res as Response, next);
+      await new Promise(process.nextTick);
+
+      const body = (res.json as jest.Mock).mock.calls[0][0];
+      expect(Object.keys(body).sort()).toEqual([
+        'argon2Params',
+        'argon2Salt',
+        'success',
+      ]);
+      // the client generates 16-byte salts
+      expect(Buffer.from(body.argon2Salt, 'base64')).toHaveLength(16);
     });
 
     test('returns the same fake salt for the same email if user does not exist', async () => {

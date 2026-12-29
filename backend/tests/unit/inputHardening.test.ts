@@ -3,7 +3,6 @@ import {
   forgotPassword,
   getLoginMetadata,
   login,
-  resendVerificationEmail,
   resetPassword,
   signup,
   verifyEmail,
@@ -28,7 +27,6 @@ describe("database operators in place of text", () => {
     ["login", login, { email: operator, authToken: "a" }],
     ["verify email", verifyEmail, { code: operator }],
     ["forgot password", forgotPassword, { email: operator }],
-    ["resend verification", resendVerificationEmail, { email: operator }],
     [
       "reset password",
       resetPassword,

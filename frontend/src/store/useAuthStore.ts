@@ -83,7 +83,7 @@ const useAuthStore = create<AuthState>((set) => ({
           isAuthenticated: true,
           isLoading: false,
         });
-        return true;
+        return response.data.protectedDEK as string;
       } catch (error) {
         if (axios.isAxiosError(error)) {
           set({
@@ -93,7 +93,7 @@ const useAuthStore = create<AuthState>((set) => ({
         } else {
           set({ error: "An unexpected error occurred", isLoading: false });
         }
-        return false;
+        return;
       }
     },
 
@@ -106,12 +106,11 @@ const useAuthStore = create<AuthState>((set) => ({
             email,
           },
         );
-        const { argon2Salt, protectedDEK, argon2Params } = response.data;
+        const { argon2Salt, argon2Params } = response.data;
         set({ isLoading: false, error: null });
 
         return {
           argon2Salt,
-          protectedDEK,
           argon2Params,
         };
       } catch (error) {
@@ -123,6 +122,17 @@ const useAuthStore = create<AuthState>((set) => ({
         } else {
           set({ error: "An unexpected error occurred", isLoading: false });
         }
+        return;
+      }
+    },
+
+    getProtectedDEK: async () => {
+      try {
+        const response = await axiosInstance.get<{ protectedDEK: string }>(
+          `auth/protected-dek`,
+        );
+        return response.data.protectedDEK;
+      } catch {
         return;
       }
     },
@@ -151,13 +161,11 @@ const useAuthStore = create<AuthState>((set) => ({
         return false;
       }
     },
-    resendVerificationEmail: async (email) => {
+    resendVerificationEmail: async () => {
       set({ isLoading: true, error: null });
 
       try {
-        const response = await axiosInstance.post("auth/resend-verification", {
-          email,
-        });
+        const response = await axiosInstance.post("auth/resend-verification");
 
         set({
           message: response.data.message,
