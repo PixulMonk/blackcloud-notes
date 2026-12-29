@@ -356,7 +356,7 @@ describe("tools in the panel", () => {
       expect(document.querySelector("[id=chat-include-note]")).toBeTruthy(),
     );
     expect(screen.queryByLabelText(/search and edit my notes/)).toBeNull();
-    expect(screen.getByText(/can't look things up/)).toBeTruthy();
+    expect(await screen.findByText(/can't look things up/)).toBeTruthy();
     unmount();
 
     clearCapabilityCache();
