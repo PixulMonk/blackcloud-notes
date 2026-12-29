@@ -104,6 +104,7 @@ export default function SignupCard() {
                 <Input
                   type="text"
                   id="name"
+                  maxLength={50}
                   value={name}
                   placeholder="Name"
                   onChange={(e) => {

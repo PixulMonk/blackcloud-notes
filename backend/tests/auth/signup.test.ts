@@ -145,7 +145,6 @@ describe('Signup Controller', () => {
       await signup(req as Request, res as Response, next);
       await new Promise(process.nextTick);
       expect(sendVerificationEmail).toHaveBeenCalledWith(
-        'Test User',
         'test@example.com',
         expect.any(Number),
       );

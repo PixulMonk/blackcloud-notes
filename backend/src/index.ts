@@ -16,6 +16,7 @@ import supportRoutes from "./routes/support.route";
 import usersRoutes from "./routes/users.route";
 import vaultRoutes from "./routes/vault.route";
 import { apiLimiter } from "./middleware/rateLimiters";
+import { isVercelPreview } from "./utils/isVercelPreview";
 
 const app: Express = express();
 const PORT: number = parseInt(process.env.PORT || "3000", 10);
@@ -25,13 +26,6 @@ const allowedOrigins = [
   process.env.CLIENT_URL, // prod Vercel URL
   process.env.CLIENT_URL_DEV, // preview Vercel URL or pattern
 ].filter(Boolean);
-
-const isVercelPreview = (origin: string) =>
-  // ! Note: This is a simple heuristic to allow Vercel preview deployments to access the API.
-  // ! It assumes that the preview URLs follow the pattern "https://blackcloud-notes-frontend-<random-string>.vercel.app".
-  // ! Adjust this logic if your deployment patterns change.
-  origin.startsWith("https://blackcloud-notes-frontend-") &&
-  origin.endsWith(".vercel.app");
 
 app.use(
   cors({
