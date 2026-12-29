@@ -41,7 +41,7 @@ function VerifyEmailCard() {
       return;
     }
 
-    const { success, retryAfter } = await resendVerificationEmail(user.email);
+    const { success, retryAfter } = await resendVerificationEmail();
 
     if (retryAfter !== undefined) {
       startCountdown(Number(retryAfter));
