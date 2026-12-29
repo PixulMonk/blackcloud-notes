@@ -139,7 +139,6 @@ describe('Forgot Password Controller', () => {
       await forgotPassword(req as Request, res as Response, next);
       await new Promise(process.nextTick);
       expect(sendPasswordResetEmail).toHaveBeenCalledWith(
-        'Test User',
         'test@example.com',
         expect.stringContaining('/reset-password/'),
       );

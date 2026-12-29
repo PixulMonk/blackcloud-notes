@@ -7,6 +7,7 @@ import dotenv from "dotenv";
 
 import { ENCRYPTION_CONFIG } from "@blackcloud/shared";
 import asyncHandler from "../utils/asyncHandler";
+import { isText } from "../utils/isText";
 import { generateSixDigitCode } from "../utils/generateVerificationCode";
 import deleteUserData from "../utils/deleteUserData";
 import { User } from "../models/user.model";
@@ -86,14 +87,15 @@ export const signup = asyncHandler(
     } = req.body;
 
     if (
-      !name ||
-      !email ||
-      !authToken ||
-      !protectedDEK ||
-      !argon2Salt ||
+      ![name, email, authToken, protectedDEK, argon2Salt].every(isText) ||
       !argon2Params
     ) {
       throw new Error("All fields are required");
+    }
+
+    // The name goes into emails, including to addresses not yet verified.
+    if (name.length > 50) {
+      throw new Error("Name must be 50 characters or fewer");
     }
 
     const userAlreadyExists = await User.findOne({ email });
@@ -124,11 +126,7 @@ export const signup = asyncHandler(
     generateTokenAndSetCookie(res, userId.toString());
 
     // verification email
-    await sendVerificationEmail(
-      newUser.name,
-      newUser.email,
-      newUser.verificationToken!,
-    );
+    await sendVerificationEmail(newUser.email, newUser.verificationToken!);
 
     // remove sensitive info for return response
     const {
@@ -156,7 +154,7 @@ export const getLoginMetadata = asyncHandler(
   ): Promise<void> => {
     const { email } = req.body;
 
-    if (!email) {
+    if (!isText(email)) {
       throw new Error("All fields are required");
     }
 
@@ -197,7 +195,7 @@ export const login = asyncHandler(
   ): Promise<void> => {
     const { email, authToken } = req.body;
 
-    if (!email || !authToken) {
+    if (!isText(email) || !isText(authToken)) {
       throw new Error("All fields are required");
     }
 
@@ -258,6 +256,10 @@ export const verifyEmail = asyncHandler(
   ): Promise<void> => {
     const { code } = req.body;
 
+    if (!isText(code)) {
+      throw new Error("Invalid or expired verification code");
+    }
+
     const user = await User.findOne({
       verificationToken: code,
       verificationTokenExpiresAt: { $gt: Date.now() },
@@ -301,6 +303,10 @@ export const forgotPassword = asyncHandler(
     res: Response<ResendEmailResponse>,
   ): Promise<void> => {
     const { email } = req.body;
+
+    if (!isText(email)) {
+      throw new Error("Email is required");
+    }
 
     const user = await User.findOne({ email });
 
@@ -358,7 +364,6 @@ export const forgotPassword = asyncHandler(
     const BASE_URL = process.env.CLIENT_URL || "http://localhost:5173";
 
     await sendPasswordResetEmail(
-      user.name,
       user.email,
       `${BASE_URL}/reset-password/${resetToken}`,
     );
@@ -385,7 +390,10 @@ export const resetPassword = asyncHandler(
       argon2Params, // new params or may be same as before
     } = req.body;
 
-    if (!newAuthToken || !newProtectedDEK || !newArgon2Salt || !argon2Params) {
+    if (
+      ![newAuthToken, newProtectedDEK, newArgon2Salt].every(isText) ||
+      !argon2Params
+    ) {
       throw new Error("All fields are required");
     }
 
@@ -490,7 +498,7 @@ export const resendVerificationEmail = asyncHandler(
   ): Promise<void> => {
     const { email } = req.body;
 
-    if (!email) {
+    if (!isText(email)) {
       throw new Error("Email is required");
     }
 
@@ -533,7 +541,7 @@ export const resendVerificationEmail = asyncHandler(
 
     await user.save();
 
-    await sendVerificationEmail(user.name, user.email, user.verificationToken);
+    await sendVerificationEmail(user.email, user.verificationToken);
 
     res.status(200).json({
       success: true,
