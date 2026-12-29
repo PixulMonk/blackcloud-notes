@@ -134,9 +134,12 @@ const useDataStore = create<DataState>((set) => ({
         return newNodeDTO;
       } catch (error: unknown) {
         handleStoreError(error, set);
-        notifyError(error, type === "folder"
+        notifyError(
+          error,
+          type === "folder"
             ? "Couldn't create the folder."
-            : "Couldn't create the note.");
+            : "Couldn't create the note.",
+        );
         return null;
       }
     },
@@ -231,11 +234,14 @@ const useDataStore = create<DataState>((set) => ({
         return updatedNodeDTO;
       } catch (error) {
         handleStoreError(error, set);
-        notifyError(error, title !== undefined
+        notifyError(
+          error,
+          title !== undefined
             ? "Couldn't rename the item."
             : parentId !== undefined
               ? "Couldn't move the item."
-              : "Couldn't update the item.");
+              : "Couldn't update the item.",
+        );
         return null;
       }
     },
@@ -468,6 +474,19 @@ const useDataStore = create<DataState>((set) => ({
         );
         set({ isSyncing: false });
         toast.dismiss(`save-failed-${fileId}`);
+        set((state) => {
+          const nodes = state.tree.flatMap(flattenNode);
+          const updatedNode = nodes.find((node) => node.fileId === fileId);
+
+          if (!updatedNode) return {};
+
+          return {
+            tree: updateRecursive(state.tree, updatedNode._id, {
+              updatedAt: new Date().toISOString(),
+            }),
+          };
+        });
+
         return response.data;
       } catch (error) {
         set({ isSyncing: false });

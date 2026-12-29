@@ -10,8 +10,10 @@ import {
   deleteNote,
 } from '../../src/controllers/notes.controller';
 import { Note } from '../../src/models/note.model';
+import { TreeNode } from '../../src/models/treeNode.model';
 
 jest.mock('../../src/models/note.model');
+jest.mock('../../src/models/treeNode.model');
 
 const mockUserId = new mongoose.Types.ObjectId();
 
@@ -224,10 +226,26 @@ describe('Notes Controller', () => {
         expect(next.mock.calls[0][0].message).toBe(
           'Note does not exist or unauthorized',
         );
+        expect(TreeNode.updateOne).not.toHaveBeenCalled();
       });
     });
 
     describe('on success', () => {
+      test("moves the date on the note's tree node", async () => {
+        (Note.findOneAndUpdate as jest.Mock).mockResolvedValue(mockNote);
+        req = buildReq({
+          params: { id: mockNote._id.toString() } as any,
+          body: { encryptedContent: 'new-encrypted-content' },
+        });
+        await updateNote(req as any, res as any, next);
+        await flushPromises();
+
+        expect(TreeNode.updateOne).toHaveBeenCalledWith(
+          { fileId: mockNote._id.toString(), userId: mockUserId },
+          { $set: { updatedAt: expect.any(Date) } },
+        );
+      });
+
       test('updates note with correct fields', async () => {
         (Note.findOneAndUpdate as jest.Mock).mockResolvedValue(mockNote);
         req = buildReq({

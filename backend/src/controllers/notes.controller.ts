@@ -4,6 +4,7 @@ import { ParamsDictionary } from "express-serve-static-core";
 import { ENCRYPTION_CONFIG } from "@blackcloud/shared";
 import asyncHandler from "../utils/asyncHandler";
 import { Note } from "../models/note.model";
+import { TreeNode } from "../models/treeNode.model";
 import {
   CreateNoteRequest,
   DeleteNoteParams,
@@ -116,6 +117,12 @@ export const updateNote = asyncHandler(
     if (!noteToUpdate) {
       throw new Error("Note does not exist or unauthorized");
     }
+
+    // The sidebar sorts by the tree node's date, so an edit has to move it too.
+    await TreeNode.updateOne(
+      { fileId: noteId, userId: req.user._id },
+      { $set: { updatedAt: new Date() } },
+    );
 
     res.status(200).json({
       success: true,
